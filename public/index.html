@@ -54,39 +54,75 @@
         .hw-display { font-size: 13px; color: var(--t-gray); margin-right: auto; max-width: 400px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
         /* ТАБЛИЦА */
-        .table-responsive { flex: 1; overflow: auto; position: relative; background: #fff; }
+        .table-responsive { 
+            flex: 1; 
+            overflow: auto; 
+            position: relative; 
+            background: #fff; 
+            width: 100%; 
+            display: block;
+        }
         
-        table { border-collapse: separate; border-spacing: 0; }
+        table { 
+            border-collapse: separate; 
+            border-spacing: 0; 
+            width: max-content; 
+            table-layout: fixed; 
+            margin: 0;
+        }
         
-        /* Жестко фиксированные размеры ячеек */
         th, td { 
             border-right: 1px solid var(--t-border); 
             border-bottom: 1px solid var(--t-border); 
             padding: 0; 
             text-align: center; 
-            height: 30px; 
-            width: 45px; 
-            min-width: 45px; 
-            max-width: 45px;
+            height: 35px; 
             font-size: 12px; 
+            white-space: nowrap; 
+            box-sizing: border-box;
         }
         
-        th { 
-            background: #f9fafb; font-weight: 600; padding: 4px; 
-            position: sticky; top: 0; z-index: 10; cursor: pointer;
+        th.date-header, td.cell { 
+            width: 50px; 
+            min-width: 50px; 
+            max-width: 50px; 
         }
-        th:hover { background: #e5f0fa; }
         
-        /* Первая колонка с именами */
-        .student-name { 
-            text-align: left; font-weight: 600; padding-left: 10px; font-size: 13px; 
-            width: 180px; min-width: 180px; max-width: 180px; 
-            position: sticky; left: 0; background: #fff; z-index: 5; 
+        th.student-name, td.student-name { 
+            width: 180px; 
+            min-width: 180px; 
+            max-width: 180px; 
+            text-align: left; 
+            padding-left: 10px; 
+            font-weight: 600; 
+            font-size: 13px; 
+            background: #fff; 
+            position: sticky; 
+            left: 0; 
+            z-index: 5; 
             border-right: 2px solid #ccc;
         }
         
-        .cell { cursor: pointer; font-weight: bold; font-size: 14px; color: #1f2937; }
-        .cell:hover { background: #e5f0fa; }
+        th { 
+            background: #f9fafb; 
+            font-weight: 600; 
+            padding: 4px; 
+            position: sticky; 
+            top: 0; 
+            z-index: 10; 
+            cursor: pointer;
+            vertical-align: top;
+        }
+        
+        th:hover { background: #e5f0fa; }
+        
+        td.cell { 
+            cursor: pointer; 
+            font-weight: bold; 
+            font-size: 14px; 
+            color: #1f2937; 
+        }
+        td.cell:hover { background: #e5f0fa; }
 
         .th-date { display: block; font-weight: bold; color: var(--t-blue); font-size: 11px; }
         .th-type { display: block; font-size: 9px; color: var(--t-gray); margin-top: 2px; }
@@ -430,17 +466,32 @@
             document.getElementById('hwDisplay').innerText = `ДЗ: ${appData.subjects[currentSubject].homework || 'Не задано'}`;
 
             const thead = document.getElementById('tableHead');
-            thead.innerHTML = `<tr><th class="student-name">Ученик</th>`;
-            appData.columns.forEach(col => {
-                thead.innerHTML += `
-                    <th onclick="openDateSettings('${col.date}')">
-                        <span class="th-date">${col.date}</span>
-                        <span class="th-type">${col.type}</span>
-                    </th>
-                `;
-            });
-            thead.innerHTML += `</tr>`;
+            thead.innerHTML = ''; // Очистка
 
+            // Создаем строку шапки
+            const trHead = document.createElement('tr');
+            
+            // Первая ячейка - Ученик
+            const thName = document.createElement('th');
+            thName.className = 'student-name';
+            thName.innerText = 'Ученик';
+            trHead.appendChild(thName);
+
+            // Даты
+            appData.columns.forEach(col => {
+                const th = document.createElement('th');
+                th.className = 'date-header';
+                th.onclick = () => openDateSettings(col.date);
+                th.innerHTML = `
+                    <div class="th-date">${col.date}</div>
+                    <div class="th-type">${col.type}</div>
+                `;
+                trHead.appendChild(th);
+            });
+
+            thead.appendChild(trHead);
+
+            // Создаем тело таблицы
             const tbody = document.getElementById('tableBody');
             tbody.innerHTML = '';
             const mobileList = document.getElementById('mobileList');
@@ -448,21 +499,30 @@
 
             appData.students.forEach(student => {
                 const tr = document.createElement('tr');
-                tr.innerHTML = `<td class="student-name">${student.name}</td>`;
                 
+                // Ячейка с именем
+                const nameTd = document.createElement('td');
+                nameTd.className = 'student-name';
+                nameTd.innerText = student.name;
+                tr.appendChild(nameTd);
+
+                // Ячейки с оценками
                 appData.columns.forEach(col => {
                     const td = document.createElement('td');
                     td.className = 'cell';
                     const key = `${student.id}-${col.id}`;
                     const gradeData = appData.subjects[currentSubject].grades[key];
 
-                    if (gradeData) td.innerHTML = `${gradeData.grade}`;
+                    if (gradeData) {
+                        td.innerText = gradeData.grade;
+                    }
                     
                     td.onclick = () => openGradeModal(student, col);
                     tr.appendChild(td);
                 });
                 tbody.appendChild(tr);
 
+                // Карточка для мобилки
                 const card = document.createElement('div');
                 card.className = 'mobile-card';
                 let gradesHtml = '';
