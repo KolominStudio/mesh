@@ -31,9 +31,17 @@
         .modal-content input, .modal-content select, .modal-content textarea { width: 100%; padding: 10px; margin-top: 5px; border: 1px solid var(--t-border); border-radius: 6px; }
         .modal-actions { display: flex; gap: 10px; margin-top: 20px; justify-content: space-between; }
         
-        .grades-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-top: 5px; }
-        .grades-grid button { height: 50px; border: 1px solid var(--t-border); background: #fff; border-radius: 8px; cursor: pointer; font-size: 20px; font-weight: bold; }
+        /* Маленькие кнопки 5 4 3 2 */
+        .grades-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 5px; }
+        .grades-grid button { height: 40px; border: 1px solid var(--t-border); background: #fff; border-radius: 6px; cursor: pointer; font-size: 18px; font-weight: bold; }
         .grades-grid button.active { background: var(--t-blue); color: white; border-color: var(--t-blue); }
+
+        /* Переключатель точки */
+        .toggle-group { display: flex; align-items: center; gap: 8px; margin-top: 15px; background: #f3f4f6; padding: 10px; border-radius: 8px; cursor: pointer; width: max-content;}
+        .toggle { width: 36px; height: 20px; background: #ccc; border-radius: 10px; position: relative; transition: 0.2s; }
+        .toggle::after { content: ''; position: absolute; top: 2px; left: 2px; width: 16px; height: 16px; background: #fff; border-radius: 50%; transition: 0.2s; }
+        .toggle.active { background: var(--t-blue); }
+        .toggle.active::after { left: 18px; }
 
         /* Учитель */
         #teacherScreen { display: flex; height: 100vh; }
@@ -54,78 +62,22 @@
         .hw-display { font-size: 13px; color: var(--t-gray); margin-right: auto; max-width: 400px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
         /* ТАБЛИЦА */
-        .table-responsive { 
-            flex: 1; 
-            overflow: auto; 
-            position: relative; 
-            background: #fff; 
-            width: 100%; 
-            display: block;
-        }
+        .table-responsive { flex: 1; overflow: auto; position: relative; background: #fff; width: 100%; display: block; }
+        table { border-collapse: separate; border-spacing: 0; width: max-content; table-layout: fixed; margin: 0; }
+        th, td { border-right: 1px solid var(--t-border); border-bottom: 1px solid var(--t-border); padding: 0; text-align: center; height: 35px; font-size: 12px; white-space: nowrap; box-sizing: border-box; }
         
-        table { 
-            border-collapse: separate; 
-            border-spacing: 0; 
-            width: max-content; 
-            table-layout: fixed; 
-            margin: 0;
-        }
+        th.date-header, td.cell { width: 50px; min-width: 50px; max-width: 50px; }
+        th.student-name, td.student-name { width: 180px; min-width: 180px; max-width: 180px; text-align: left; padding-left: 10px; font-weight: 600; font-size: 13px; background: #fff; position: sticky; left: 0; z-index: 5; border-right: 2px solid #ccc; }
         
-        th, td { 
-            border-right: 1px solid var(--t-border); 
-            border-bottom: 1px solid var(--t-border); 
-            padding: 0; 
-            text-align: center; 
-            height: 35px; 
-            font-size: 12px; 
-            white-space: nowrap; 
-            box-sizing: border-box;
-        }
-        
-        th.date-header, td.cell { 
-            width: 50px; 
-            min-width: 50px; 
-            max-width: 50px; 
-        }
-        
-        th.student-name, td.student-name { 
-            width: 180px; 
-            min-width: 180px; 
-            max-width: 180px; 
-            text-align: left; 
-            padding-left: 10px; 
-            font-weight: 600; 
-            font-size: 13px; 
-            background: #fff; 
-            position: sticky; 
-            left: 0; 
-            z-index: 5; 
-            border-right: 2px solid #ccc;
-        }
-        
-        th { 
-            background: #f9fafb; 
-            font-weight: 600; 
-            padding: 4px; 
-            position: sticky; 
-            top: 0; 
-            z-index: 10; 
-            cursor: pointer;
-            vertical-align: top;
-        }
-        
+        th { background: #f9fafb; font-weight: 600; padding: 4px; position: sticky; top: 0; z-index: 10; cursor: pointer; vertical-align: top; }
         th:hover { background: #e5f0fa; }
         
-        td.cell { 
-            cursor: pointer; 
-            font-weight: bold; 
-            font-size: 14px; 
-            color: #1f2937; 
-        }
+        td.cell { cursor: pointer; font-weight: bold; font-size: 14px; color: #1f2937; }
         td.cell:hover { background: #e5f0fa; }
 
         .th-date { display: block; font-weight: bold; color: var(--t-blue); font-size: 11px; }
         .th-type { display: block; font-size: 9px; color: var(--t-gray); margin-top: 2px; }
+        .dot-mark { font-size: 10px; color: #ef4444; font-weight: bold; position: absolute; top: 2px; right: 4px;}
 
         /* Мобильный список */
         .mobile-list { display: none; flex-direction: column; gap: 10px; padding: 10px; }
@@ -137,15 +89,10 @@
         #studentScreen { display: flex; flex-direction: column; background: var(--s-bg); color: var(--s-text); height: 100vh; width: 100%; max-width: 600px; margin: 0 auto; position: relative; }
         .s-header { padding: 20px; display: flex; justify-content: space-between; align-items: center; }
         
-        .s-weeks { display: flex; overflow-x: auto; gap: 15px; padding: 0 15px 15px 15px; }
-        .s-week { display: flex; flex-direction: column; align-items: center; gap: 5px; cursor: pointer; padding: 5px; border-radius: 8px; }
-        .s-week.active { background: #3a3a3c; }
-        .s-week-label { font-size: 10px; color: var(--s-gray); }
-        .s-week-num { font-size: 16px; font-weight: bold; }
-        
-        .s-days { display: flex; gap: 8px; padding: 0 15px 15px 15px; overflow-x: auto; }
-        .s-day { padding: 6px 12px; border-radius: 8px; background: #2c2c2e; color: var(--s-gray); font-size: 13px; cursor: pointer; white-space: nowrap; }
-        .s-day.active { background: #3a3a3c; color: white; font-weight: bold; border: 1px solid var(--s-gray); }
+        /* Лента с датами (вместо недель) */
+        .s-dates-bar { display: flex; overflow-x: auto; gap: 10px; padding: 0 15px 15px 15px; }
+        .s-date-item { display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 6px 12px; border-radius: 8px; background: #2c2c2e; color: var(--s-gray); font-size: 13px; cursor: pointer; white-space: nowrap; }
+        .s-date-item.active { background: #3a3a3c; color: white; font-weight: bold; border: 1px solid var(--s-gray); }
 
         .s-content { flex: 1; overflow-y: auto; padding-bottom: 80px; }
         .s-card { background: var(--s-card); margin: 0 15px 15px 15px; padding: 15px; border-radius: 16px; display: flex; flex-direction: column; cursor: pointer; }
@@ -253,8 +200,8 @@
         </div>
         
         <div id="studentView-schedule" style="flex:1; display:flex; flex-direction:column;">
-            <div class="s-weeks" id="weeksContainer"></div>
-            <div class="s-days" id="daysContainer"></div>
+            <!-- Лента с датами -->
+            <div class="s-dates-bar" id="datesContainer"></div>
             <div class="s-content" id="studentScheduleContent"></div>
         </div>
 
@@ -284,6 +231,18 @@
                 <button onclick="selectGrade(5)">5</button><button onclick="selectGrade(4)">4</button>
                 <button onclick="selectGrade(3)">3</button><button onclick="selectGrade(2)">2</button>
             </div>
+            
+            <!-- ТОЧКА -->
+            <div class="toggle-group" onclick="toggleDot()">
+                <span style="font-size:13px; font-weight:500;">Точка (исправить)</span>
+                <div class="toggle" id="dotToggle"></div>
+            </div>
+            
+            <div id="dotDateContainer" style="display:none; margin-top:10px;">
+                <label>Исправить до</label>
+                <input type="date" id="inputDueDate">
+            </div>
+
             <label>Тема</label><input type="text" id="inputTheme">
             <label>Комментарий</label><input type="text" id="inputComment">
             <div class="modal-actions">
@@ -390,9 +349,8 @@
         let currentSubject = "Математика";
         let activeCell = { studentId: null, columnId: null };
         let selectedGrade = null;
-        let currentStudentWeek = 1;
-        let currentStudentDay = 1;
-        let activeDateForSettings = null;
+        let isDotSelected = false;
+        let currentStudentDate = null; // Выбранная дата у ученика
         
         let adminEditStudentId = null;
         let adminEditTeacherId = null;
@@ -436,8 +394,7 @@
                 renderSubstitutionsPanel();
             } else {
                 document.getElementById('studentScreen').classList.remove('hidden');
-                renderWeeks();
-                renderDays();
+                renderStudentDatesBar(); // Рисуем даты
                 switchStudentTab('schedule');
             }
         }
@@ -466,18 +423,14 @@
             document.getElementById('hwDisplay').innerText = `ДЗ: ${appData.subjects[currentSubject].homework || 'Не задано'}`;
 
             const thead = document.getElementById('tableHead');
-            thead.innerHTML = ''; // Очистка
-
-            // Создаем строку шапки
+            thead.innerHTML = '';
             const trHead = document.createElement('tr');
             
-            // Первая ячейка - Ученик
             const thName = document.createElement('th');
             thName.className = 'student-name';
             thName.innerText = 'Ученик';
             trHead.appendChild(thName);
 
-            // Даты
             appData.columns.forEach(col => {
                 const th = document.createElement('th');
                 th.className = 'date-header';
@@ -488,10 +441,8 @@
                 `;
                 trHead.appendChild(th);
             });
-
             thead.appendChild(trHead);
 
-            // Создаем тело таблицы
             const tbody = document.getElementById('tableBody');
             tbody.innerHTML = '';
             const mobileList = document.getElementById('mobileList');
@@ -500,13 +451,11 @@
             appData.students.forEach(student => {
                 const tr = document.createElement('tr');
                 
-                // Ячейка с именем
                 const nameTd = document.createElement('td');
                 nameTd.className = 'student-name';
                 nameTd.innerText = student.name;
                 tr.appendChild(nameTd);
 
-                // Ячейки с оценками
                 appData.columns.forEach(col => {
                     const td = document.createElement('td');
                     td.className = 'cell';
@@ -514,7 +463,11 @@
                     const gradeData = appData.subjects[currentSubject].grades[key];
 
                     if (gradeData) {
-                        td.innerText = gradeData.grade;
+                        if (gradeData.isDot) {
+                            td.innerHTML = `${gradeData.grade}<span class="dot-mark">.</span>`;
+                        } else {
+                            td.innerHTML = `${gradeData.grade}`;
+                        }
                     }
                     
                     td.onclick = () => openGradeModal(student, col);
@@ -522,7 +475,7 @@
                 });
                 tbody.appendChild(tr);
 
-                // Карточка для мобилки
+                // Мобилка
                 const card = document.createElement('div');
                 card.className = 'mobile-card';
                 let gradesHtml = '';
@@ -531,7 +484,8 @@
                     const key = `${student.id}-${col.id}`;
                     if (appData.subjects[currentSubject].grades[key]) {
                         const g = appData.subjects[currentSubject].grades[key].grade;
-                        gradesHtml += `<div class="grade-preview-item" onclick="openGradeModalById(${student.id}, ${col.id})">${g}</div>`;
+                        const dot = appData.subjects[currentSubject].grades[key].isDot ? '.' : '';
+                        gradesHtml += `<div class="grade-preview-item" onclick="openGradeModalById(${student.id}, ${col.id})">${g}${dot}</div>`;
                     }
                 });
                 
@@ -632,6 +586,7 @@
             const gradeData = appData.subjects[currentSubject].grades[`${student.id}-${column.id}`];
             
             selectedGrade = gradeData ? gradeData.grade : null;
+            isDotSelected = gradeData ? (gradeData.isDot || false) : false;
             
             document.getElementById('modalTitle').innerText = `${student.name} — ${column.date}`;
             document.getElementById('modalTypeInfo').innerText = `Работа: ${column.type}`;
@@ -642,6 +597,13 @@
                 b.classList.remove('active');
                 if (b.innerText == selectedGrade) b.classList.add('active');
             });
+
+            // Обработка точки
+            const dotToggle = document.getElementById('dotToggle');
+            if (isDotSelected) dotToggle.classList.add('active'); else dotToggle.classList.remove('active');
+            
+            document.getElementById('dotDateContainer').style.display = isDotSelected ? 'block' : 'none';
+            if (gradeData && gradeData.dueDate) document.getElementById('inputDueDate').value = gradeData.dueDate;
 
             document.getElementById('btnDelete').style.display = gradeData ? 'block' : 'none';
             document.getElementById('gradeModal').classList.remove('hidden');
@@ -655,15 +617,24 @@
             });
         }
 
+        function toggleDot() {
+            isDotSelected = !isDotSelected;
+            document.getElementById('dotToggle').classList.toggle('active');
+            document.getElementById('dotDateContainer').style.display = isDotSelected ? 'block' : 'none';
+        }
+
         async function saveGrade() {
             if (!selectedGrade) return alert('Выберите оценку');
+
+            const dueDate = isDotSelected ? document.getElementById('inputDueDate').value : null;
 
             await fetch('/api/grade', {
                 method: 'POST', headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({
                     subject: currentSubject, studentId: activeCell.studentId, columnId: activeCell.columnId,
                     grade: selectedGrade, comment: document.getElementById('inputComment').value,
-                    theme: document.getElementById('inputTheme').value
+                    theme: document.getElementById('inputTheme').value,
+                    isDot: isDotSelected, dueDate: dueDate
                 })
             });
             closeModal('gradeModal');
@@ -805,7 +776,9 @@
             const subjSel = document.getElementById('subSubject');
             const teachSel = document.getElementById('subTeacher');
 
-            dateSel.innerHTML = appData.columns.slice(0, 30).map(c => `<option value="${c.date}">${c.date}</option>`).join('');
+            // Берем уникальные даты из колонок
+            const uniqueDates = [...new Set(appData.columns.map(c => c.date))];
+            dateSel.innerHTML = uniqueDates.slice(0, 30).map(d => `<option value="${d}">${d}</option>`).join('');
             subjSel.innerHTML = Object.keys(appData.subjects).map(s => `<option value="${s}">${s}</option>`).join('');
             teachSel.innerHTML = appData.teachers.map(t => `<option value="${t.id}">${t.name}</option>`).join('');
 
@@ -842,44 +815,29 @@
         }
 
         // --- УЧЕНИК ---
-        function renderWeeks() {
-            const container = document.getElementById('weeksContainer');
+        // Отрисовка ленты с датами (вместо недель)
+        function renderStudentDatesBar() {
+            const container = document.getElementById('datesContainer');
             container.innerHTML = '';
-            for (let i = 1; i <= 5; i++) {
-                const div = document.createElement('div');
-                div.className = `s-week ${i === currentStudentWeek ? 'active' : ''}`;
-                div.innerHTML = `<div class="s-week-label">Нед.</div><div class="s-week-num">${i}</div>`;
-                div.onclick = () => { currentStudentWeek = i; renderWeeks(); renderDays(); switchStudentTab('schedule'); };
-                container.appendChild(div);
+            
+            // Получаем уникальные даты из всех столбцов
+            const uniqueDates = [...new Set(appData.columns.map(c => c.date))];
+            
+            if (uniqueDates.length > 0 && !currentStudentDate) {
+                currentStudentDate = uniqueDates[0]; // Выбираем первую по умолчанию
             }
-        }
 
-        function renderDays() {
-            const container = document.getElementById('daysContainer');
-            container.innerHTML = '';
-            const weekDays = ["Пн", "Вт", "Ср", "Чт", "Пт"];
-            weekDays.forEach((dayName, index) => {
+            uniqueDates.forEach(date => {
                 const div = document.createElement('div');
-                div.className = `s-day ${index + 1 === currentStudentDay ? 'active' : ''}`;
-                div.innerText = dayName;
-                div.onclick = () => { currentStudentDay = index + 1; renderDays(); switchStudentTab('schedule'); };
+                div.className = `s-date-item ${date === currentStudentDate ? 'active' : ''}`;
+                div.innerText = date;
+                div.onclick = () => {
+                    currentStudentDate = date;
+                    renderStudentDatesBar(); // Перерисовываем выделение
+                    switchStudentTab('schedule'); // Обновляем контент
+                };
                 container.appendChild(div);
             });
-        }
-
-        function getDateForWeekAndDay(week, day) {
-            const startDate = new Date(2026, 10, 24);
-            let addedDays = 0;
-            let current = new Date(startDate);
-            const offset = (week - 1) * 5 + (day - 1);
-            
-            while(addedDays < offset) {
-                current.setDate(current.getDate() + 1);
-                if (current.getDay() !== 0 && current.getDay() !== 6) addedDays++;
-            }
-            const d = String(current.getDate()).padStart(2, '0');
-            const m = String(current.getMonth() + 1).padStart(2, '0');
-            return `${d}.${m}`;
         }
 
         function switchStudentTab(tab) {
@@ -899,19 +857,24 @@
         function renderStudentSchedule() {
             const container = document.getElementById('studentScheduleContent');
             container.innerHTML = '';
-            const selectedDate = getDateForWeekAndDay(currentStudentWeek, currentStudentDay);
+            
+            if (!currentStudentDate) {
+                container.innerHTML = '<div style="text-align:center; padding: 20px; color:#aaa;">Нет доступных дат</div>';
+                return;
+            }
             
             Object.keys(appData.subjects).forEach(subj => {
                 const subjData = appData.subjects[subj];
                 const tests = subjData.tests || [];
-                const testInfo = tests.find(t => t.date === selectedDate);
-                const sub = appData.substitutions.find(s => s.date === selectedDate && s.subject === subj);
+                const testInfo = tests.find(t => t.date === currentStudentDate);
+                const sub = appData.substitutions.find(s => s.date === currentStudentDate && s.subject === subj);
 
-                const dayCols = appData.columns.filter(c => c.date === selectedDate);
+                // Ищем столбцы для этого дня
+                const dayCols = appData.columns.filter(c => c.date === currentStudentDate);
 
                 const div = document.createElement('div');
                 div.className = 's-card';
-                div.onclick = () => openLessonDetail(subj, selectedDate, sub, subjData);
+                div.onclick = () => openLessonDetail(subj, currentStudentDate, sub, subjData);
                 
                 let gradesHtml = '';
                 dayCols.forEach(col => {
@@ -920,9 +883,10 @@
                         const gItem = subjData.grades[key];
                         const isTest = col.type === 'Контрольная работа';
                         const testClass = isTest ? 'test-grade' : '';
+                        const dotHtml = gItem.isDot ? '<span style="position:absolute; top:-4px; right:-2px; font-size:20px;">.</span>' : '';
                         
-                        gradesHtml += `<div class="s-grade ${testClass}" onclick="event.stopPropagation(); alert('Оценка: ${gItem.grade} (${col.type})')">
-                            ${gItem.grade}
+                        gradesHtml += `<div class="s-grade ${testClass}" onclick="event.stopPropagation(); alert('Оценка: ${gItem.grade}${gItem.isDot ? ' (Точка)' : ''}\\nТема: ${gItem.theme || 'Не указана'}')">
+                            ${dotHtml}${gItem.grade}
                         </div>`;
                     }
                 });
@@ -965,7 +929,7 @@
                                             <div style="font-size:12px; color:#aaa;">${col.type} • ${col.date}</div>
                                             ${g.theme ? `<div style="font-size:12px; color:#aaa;">Тема: ${g.theme}</div>` : ''}
                                         </div>
-                                        <div style="font-size:24px; font-weight:bold; color:white;">${g.grade}</div>
+                                        <div style="font-size:24px; font-weight:bold; color:white;">${g.grade}${g.isDot ? '.' : ''}</div>
                                     </div>
                                 </div>
                             `;
@@ -1017,4 +981,4 @@
         function closeModal(id) { document.getElementById(id).classList.add('hidden'); }
     </script>
 </body>
-</html>
+</html> 
