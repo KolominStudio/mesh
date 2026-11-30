@@ -13,10 +13,11 @@
         body { background: var(--t-bg); color: var(--t-text); font-size: 14px; overflow: hidden; }
         .hidden { display: none !important; }
         
-        .btn { padding: 8px 16px; border-radius: 4px; cursor: pointer; border: none; font-weight: 500; font-size: 13px; }
+        .btn { padding: 8px 16px; border-radius: 4px; cursor: pointer; border: none; font-weight: 500; font-size: 13px; transition: 0.2s;}
         .btn-blue { background: var(--t-blue); color: white; }
+        .btn-blue:hover { background: #005a9e; }
         .btn-red { background: #fee2e2; color: #ef4444; }
-        .btn-gray { background: var(--t-border); color: var(--t-text); }
+        .btn-gray { background: #e5e7eb; color: #333; }
         .btn-green { background: #dcfce7; color: #16a34a; }
 
         /* Вход */
@@ -24,24 +25,55 @@
         #loginScreen input { width: 100%; max-width: 300px; padding: 12px; margin: 5px 0; border: 1px solid var(--t-border); border-radius: 8px; }
         #loginScreen button { width: 100%; max-width: 300px; padding: 12px; margin-top: 15px; background: var(--t-blue); color: white; border: none; border-radius: 8px; font-weight: 600; cursor: pointer; }
 
-        /* Модалки */
-        .modal { position: fixed; inset: 0; background: rgba(0,0,0,0.5); display: flex; align-items: center; justify-content: center; z-index: 9999; padding: 15px; }
-        .modal-content { background: #fff; padding: 20px; border-radius: 12px; width: 100%; max-width: 500px; max-height: 90vh; overflow-y: auto; }
-        .modal-content label { display: block; margin-top: 12px; font-size: 12px; color: var(--t-gray); font-weight: 600; text-transform: uppercase; }
-        .modal-content input, .modal-content select, .modal-content textarea { width: 100%; padding: 10px; margin-top: 5px; border: 1px solid var(--t-border); border-radius: 6px; }
-        .modal-actions { display: flex; gap: 10px; margin-top: 20px; justify-content: space-between; }
+        /* ==================== НОВОЕ ОКНО ОЦЕНКИ (ПОД СКРИНШОТ) ==================== */
+        .modal { position: fixed; inset: 0; background: rgba(0,0,0,0.4); display: flex; align-items: center; justify-content: center; z-index: 9999; padding: 15px; backdrop-filter: blur(2px); }
+        .modal-content { background: #fff; border-radius: 12px; width: 100%; max-width: 480px; max-height: 95vh; overflow-y: auto; display: flex; flex-direction: column; }
         
-        /* Маленькие кнопки 5 4 3 2 */
-        .grades-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 5px; }
-        .grades-grid button { height: 40px; border: 1px solid var(--t-border); background: #fff; border-radius: 6px; cursor: pointer; font-size: 18px; font-weight: bold; }
-        .grades-grid button.active { background: var(--t-blue); color: white; border-color: var(--t-blue); }
+        .m-header { display: flex; justify-content: space-between; align-items: center; padding: 15px 20px; border-bottom: 1px solid var(--t-border); }
+        .m-header h3 { font-size: 15px; font-weight: 500; color: #333; display: flex; align-items: center; gap: 5px; }
+        .m-header .absent { font-size: 12px; color: #666; display: flex; align-items: center; gap: 8px; }
+        .m-header .absent .toggle { width: 36px; height: 20px; background: #ccc; border-radius: 10px; position: relative; cursor: pointer; }
+        .m-header .absent .toggle::after { content: ''; position: absolute; top: 2px; left: 2px; width: 16px; height: 16px; background: #fff; border-radius: 50%; transition: 0.2s; }
+        .m-header .close-btn { font-size: 24px; color: #999; cursor: pointer; line-height: 1; }
 
-        /* Переключатель точки */
-        .toggle-group { display: flex; align-items: center; gap: 8px; margin-top: 15px; background: #f3f4f6; padding: 10px; border-radius: 8px; cursor: pointer; width: max-content;}
-        .toggle { width: 36px; height: 20px; background: #ccc; border-radius: 10px; position: relative; transition: 0.2s; }
-        .toggle::after { content: ''; position: absolute; top: 2px; left: 2px; width: 16px; height: 16px; background: #fff; border-radius: 50%; transition: 0.2s; }
-        .toggle.active { background: var(--t-blue); }
-        .toggle.active::after { left: 18px; }
+        .m-body { padding: 20px; flex: 1; }
+        .m-body label { display: block; font-size: 13px; color: #555; margin-bottom: 6px; margin-top: 15px; font-weight: 500;}
+        .m-body label:first-child { margin-top: 0; }
+        
+        .m-body select, .m-body input[type="date"], .m-body textarea {
+            width: 100%; padding: 10px 12px; border: 1px solid #d1d5db; border-radius: 8px;
+            font-size: 14px; background: #fff; color: #333; outline: none;
+        }
+        .m-body select:focus, .m-body input:focus, .m-body textarea:focus { border-color: var(--t-blue); }
+        .m-body textarea { height: 60px; resize: none; }
+        
+        .grades-row { display: flex; gap: 8px; align-items: center; margin-top: 5px; }
+        .grades-row button.g-btn { 
+            width: 45px; height: 45px; border: 1px solid #d1d5db; background: #fff; 
+            border-radius: 8px; font-size: 18px; font-weight: 500; color: #333; cursor: pointer; 
+        }
+        .grades-row button.g-btn.active { background: var(--t-blue); color: white; border-color: var(--t-blue); }
+        
+        /* Переключатель Точка */
+        .dot-toggle-wrap { display: flex; align-items: center; gap: 8px; background: #fff; border: 1px solid #d1d5db; padding: 5px 12px; border-radius: 8px; cursor: pointer; height: 45px; margin-left: 10px;}
+        .dot-toggle-wrap .toggle { width: 36px; height: 20px; background: #ccc; border-radius: 10px; position: relative; transition: 0.2s; }
+        .dot-toggle-wrap .toggle::after { content: ''; position: absolute; top: 2px; left: 2px; width: 16px; height: 16px; background: #fff; border-radius: 50%; transition: 0.2s; box-shadow: 0 1px 2px rgba(0,0,0,0.2); }
+        .dot-toggle-wrap .toggle.active { background: #34c759; }
+        .dot-toggle-wrap .toggle.active::after { left: 18px; }
+        
+        .hint-text { font-size: 11px; color: #888; margin-top: 5px; line-height: 1.3; }
+
+        .m-footer { padding: 15px 20px; border-top: 1px solid var(--t-border); display: flex; justify-content: space-between; align-items: center; background: #fafafa; border-radius: 0 0 12px 12px; }
+        .m-footer .left-act { font-size: 13px; color: var(--t-blue); font-weight: 500; cursor: pointer; display: flex; align-items: center; gap: 5px; }
+        .m-footer .right-acts { display: flex; gap: 10px; }
+        .m-footer button.btn-cancel { background: #fff; border: 1px solid #d1d5db; color: #333; padding: 10px 20px; border-radius: 8px; font-size: 14px; cursor: pointer; }
+        .m-footer button.btn-save { background: var(--t-blue); color: white; padding: 10px 20px; border-radius: 8px; font-size: 14px; border: none; cursor: pointer; font-weight: 500; }
+
+        /* Остальные модалки (для ДЗ, замен и т.д.) */
+        .std-modal { background: #fff; padding: 20px; border-radius: 12px; width: 100%; max-width: 500px; max-height: 90vh; overflow-y: auto; }
+        .std-modal label { display: block; margin-top: 12px; font-size: 12px; color: var(--t-gray); font-weight: 600; text-transform: uppercase; }
+        .std-modal input, .std-modal select, .std-modal textarea { width: 100%; padding: 10px; margin-top: 5px; border: 1px solid var(--t-border); border-radius: 6px; }
+        .std-modal .modal-actions { display: flex; gap: 10px; margin-top: 20px; justify-content: space-between; }
 
         /* Учитель */
         #teacherScreen { display: flex; height: 100vh; }
@@ -61,13 +93,16 @@
         .controls-bar { background: #f8fafc; padding: 10px 20px; border-bottom: 1px solid var(--t-border); display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
         .hw-display { font-size: 13px; color: var(--t-gray); margin-right: auto; max-width: 400px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
-        /* ТАБЛИЦА */
+        /* ТАБЛИЦА УЧИТЕЛЯ */
         .table-responsive { flex: 1; overflow: auto; position: relative; background: #fff; width: 100%; display: block; }
         table { border-collapse: separate; border-spacing: 0; width: max-content; table-layout: fixed; margin: 0; }
         th, td { border-right: 1px solid var(--t-border); border-bottom: 1px solid var(--t-border); padding: 0; text-align: center; height: 35px; font-size: 12px; white-space: nowrap; box-sizing: border-box; }
         
         th.date-header, td.cell { width: 50px; min-width: 50px; max-width: 50px; }
-        th.student-name, td.student-name { width: 180px; min-width: 180px; max-width: 180px; text-align: left; padding-left: 10px; font-weight: 600; font-size: 13px; background: #fff; position: sticky; left: 0; z-index: 5; border-right: 2px solid #ccc; }
+        th.student-name, td.student-name { width: 160px; min-width: 160px; max-width: 160px; text-align: left; padding-left: 10px; font-weight: 600; font-size: 13px; background: #fff; position: sticky; left: 0; z-index: 5; border-right: 2px solid #ccc; }
+        
+        /* Столбец среднего балла */
+        th.avg-col, td.avg-col { width: 50px; min-width: 50px; max-width: 50px; background: #f9fafb; font-weight: bold; color: var(--t-blue); border-right: 2px solid #ccc; }
         
         th { background: #f9fafb; font-weight: 600; padding: 4px; position: sticky; top: 0; z-index: 10; cursor: pointer; vertical-align: top; }
         th:hover { background: #e5f0fa; }
@@ -89,20 +124,23 @@
         #studentScreen { display: flex; flex-direction: column; background: var(--s-bg); color: var(--s-text); height: 100vh; width: 100%; max-width: 600px; margin: 0 auto; position: relative; }
         .s-header { padding: 20px; display: flex; justify-content: space-between; align-items: center; }
         
-        /* Лента с датами (вместо недель) */
         .s-dates-bar { display: flex; overflow-x: auto; gap: 10px; padding: 0 15px 15px 15px; }
         .s-date-item { display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 6px 12px; border-radius: 8px; background: #2c2c2e; color: var(--s-gray); font-size: 13px; cursor: pointer; white-space: nowrap; }
         .s-date-item.active { background: #3a3a3c; color: white; font-weight: bold; border: 1px solid var(--s-gray); }
 
         .s-content { flex: 1; overflow-y: auto; padding-bottom: 80px; }
         .s-card { background: var(--s-card); margin: 0 15px 15px 15px; padding: 15px; border-radius: 16px; display: flex; flex-direction: column; cursor: pointer; }
-        .s-card-header { display: flex; justify-content: space-between; width: 100%; margin-bottom: 10px; }
+        .s-card-header { display: flex; justify-content: space-between; width: 100%; margin-bottom: 10px; align-items: center;}
         .s-card-title { font-size: 17px; font-weight: 600; }
+        
+        .s-avg-badge { background: #3a3a3c; padding: 4px 8px; border-radius: 6px; font-size: 13px; font-weight: bold; color: #34c759; }
+        
         .s-test-badge { display: inline-block; background: rgba(255, 59, 48, 0.1); color: #ff3b30; padding: 4px 8px; border-radius: 6px; font-size: 11px; font-weight: bold; margin-top: 5px; border: 1px solid #ff3b30; align-self: flex-start; }
         .s-card-hw { font-size: 13px; color: var(--s-gray); margin-top: 5px; }
         
         .s-grade { width: 36px; height: 36px; background: #3a3a3c; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 15px; cursor: pointer; border: 2px solid transparent; position: relative; color: #fff; }
         .s-grade.test-grade { border-color: #ff3b30; background: #3a3a3c; }
+        .s-grades-container { display: flex; gap: 8px; flex-wrap: wrap; }
 
         .s-bottom-nav { position: absolute; bottom: 0; left: 0; width: 100%; background: #1a1a1a; display: flex; justify-content: space-around; padding: 15px 0 25px 0; border-top: 1px solid #333; }
         .s-nav-btn { background: none; border: none; color: var(--s-gray); font-size: 11px; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 5px; }
@@ -114,6 +152,7 @@
             .header { padding: 10px 15px; flex-direction: column; align-items: flex-start; gap: 10px; }
             .table-responsive { display: none; }
             .mobile-list { display: flex; }
+            .modal-content { height: 100%; max-height: 100%; border-radius: 0; }
         }
     </style>
 </head>
@@ -204,8 +243,8 @@
             <div class="s-content" id="studentScheduleContent"></div>
         </div>
 
-        <div id="studentView-grades" class="s-content hidden" style="padding: 20px;"></div>
-        <div id="studentView-hw" class="s-content hidden" style="padding: 20px;"></div>
+        <div id="studentView-grades" class="s-content hidden" style="padding: 15px;"></div>
+        <div id="studentView-hw" class="s-content hidden" style="padding: 15px;"></div>
 
         <div class="s-bottom-nav">
             <button class="s-nav-btn active" id="tab-s-schedule" onclick="switchStudentTab('schedule')">
@@ -220,34 +259,71 @@
         </div>
     </div>
 
-    <!-- МОДАЛКИ -->
+    <!-- ==================== ОКНО ВЫСТАВЛЕНИЯ ОЦЕНКИ (ПОД СКРИНШОТ) ==================== -->
     <div id="gradeModal" class="modal hidden">
         <div class="modal-content">
-            <h3 id="modalTitle">Оценка</h3>
-            <p id="modalTypeInfo" style="font-size:12px; color:var(--t-gray); margin-bottom:10px;"></p>
-            <label>Оценка</label>
-            <div class="grades-grid">
-                <button onclick="selectGrade(5)">5</button><button onclick="selectGrade(4)">4</button>
-                <button onclick="selectGrade(3)">3</button><button onclick="selectGrade(2)">2</button>
+            <div class="m-header">
+                <h3 id="modalTitle">Ученик на 11.02.2022</h3>
+                <span class="close-btn" onclick="closeModal('gradeModal')">&times;</span>
             </div>
             
-            <div class="toggle-group" onclick="toggleDot()">
-                <span style="font-size:13px; font-weight:500;">Точка (исправить)</span>
-                <div class="toggle" id="dotToggle"></div>
-            </div>
-            
-            <div id="dotDateContainer" style="display:none; margin-top:10px;">
-                <label>Исправить до</label>
-                <input type="date" id="inputDueDate">
+            <div class="m-body">
+                <label>Отметка за</label>
+                <select id="inputType">
+                    <!-- 20 вариантов -->
+                    <option>Независимая диагностика</option>
+                    <option>Контрольная работа</option>
+                    <option>Самостоятельная работа</option>
+                    <option>Ответ на уроке</option>
+                    <option>Домашнее задание</option>
+                    <option>Диктант</option>
+                    <option>Изложение</option>
+                    <option>Сочинение</option>
+                    <option>Практическая работа</option>
+                    <option>Лабораторная работа</option>
+                    <option>Тест</option>
+                    <option>Проект</option>
+                    <option>Реферат</option>
+                    <option>Зачет</option>
+                    <option>Устный счет</option>
+                    <option>Чтение</option>
+                    <option>Аудирование</option>
+                    <option>Говорение</option>
+                    <option>Письмо</option>
+                    <option>Олимпиада</option>
+                </select>
+
+                <label>Отметка</label>
+                <div class="grades-row">
+                    <button type="button" class="g-btn" onclick="selectGrade(5)">5</button>
+                    <button type="button" class="g-btn" onclick="selectGrade(4)">4</button>
+                    <button type="button" class="g-btn" onclick="selectGrade(3)">3</button>
+                    <button type="button" class="g-btn" onclick="selectGrade(2)">2</button>
+                    
+                    <div class="dot-toggle-wrap" onclick="toggleDot()">
+                        <div class="toggle" id="dotToggle"></div>
+                        <span style="font-size:13px; font-weight: 500;">Точка</span>
+                    </div>
+                </div>
+
+                <div id="dotDateContainer" style="display:none;">
+                    <label>Исправить до</label>
+                    <div class="hint-text" style="margin-top:0; margin-bottom:5px;">По истечении этой даты точка станет указанной отметкой</div>
+                    <input type="date" id="inputDueDate">
+                </div>
+
+                <label>Комментарий к отметке</label>
+                <textarea id="inputComment" placeholder="Введите сюда комментарий к отметке..."></textarea>
+
+                <label>Тема</label>
+                <input type="text" id="inputTheme" placeholder="Тема урока">
             </div>
 
-            <label>Тема</label><input type="text" id="inputTheme">
-            <label>Комментарий</label><input type="text" id="inputComment">
-            <div class="modal-actions">
-                <button class="btn btn-red" id="btnDelete" onclick="deleteGrade()" style="display:none;">Удалить</button>
-                <div style="display:flex; gap:10px; margin-left:auto;">
-                    <button class="btn btn-gray" onclick="closeModal('gradeModal')">Отмена</button>
-                    <button class="btn btn-blue" onclick="saveGrade()">Сохранить</button>
+            <div class="m-footer">
+                <div class="left-act" onclick="addAnotherGrade()">+ Еще отметка</div>
+                <div class="right-acts">
+                    <button class="btn-cancel" onclick="closeModal('gradeModal')">Отмена</button>
+                    <button class="btn-save" onclick="saveGrade()">Добавить в журнал</button>
                 </div>
             </div>
         </div>
@@ -255,13 +331,14 @@
 
     <!-- Модалка добавления столбца -->
     <div id="addColumnModal" class="modal hidden">
-        <div class="modal-content">
+        <div class="std-modal">
             <h3>Новая работа (Столбец)</h3>
             <label>Дата</label><input type="text" id="newColDate" placeholder="ДД.ММ">
             <label>Тип работы</label>
             <select id="newColType">
-                <option>Устный ответ</option><option>Контрольная работа</option><option>Самостоятельная работа</option>
-                <option>Домашнее задание</option><option>Тест</option>
+                <option>Урок</option>
+                <option>Контрольная работа</option>
+                <option>Самостоятельная работа</option>
             </select>
             <label>Тема (необязательно)</label><input type="text" id="newColTheme">
             <div class="modal-actions">
@@ -273,7 +350,7 @@
 
     <!-- Модалка общего ДЗ -->
     <div id="hwModal" class="modal hidden">
-        <div class="modal-content">
+        <div class="std-modal">
             <h3>Общее ДЗ на предмет</h3>
             <label>Текст задания</label>
             <textarea id="hwInput" rows="4"></textarea>
@@ -286,7 +363,7 @@
 
     <!-- Модалка настройки дня -->
     <div id="dateSettingsModal" class="modal hidden">
-        <div class="modal-content">
+        <div class="std-modal">
             <h3 id="dateSettingsTitle">Настройки дня</h3>
             <label>Домашнее задание (на этот день)</label>
             <textarea id="dateHwInput" rows="3"></textarea>
@@ -305,7 +382,7 @@
 
     <!-- Модалка деталей урока -->
     <div id="lessonDetailModal" class="modal hidden">
-        <div class="modal-content" style="background: var(--s-card); color: var(--s-text);">
+        <div class="std-modal" style="background: var(--s-card); color: var(--s-text);">
             <h3 id="lesson-title">Математика</h3>
             <div class="lesson-detail-row" style="margin-bottom:10px;"><div style="color:#aaa; font-size:12px;">Учитель</div><div id="lesson-teacher">-</div></div>
             <div class="lesson-detail-row" id="lesson-test-row" style="margin-bottom:10px;"><div style="color:#aaa; font-size:12px;">Контрольная</div><div id="lesson-test-theme">-</div></div>
@@ -316,7 +393,7 @@
 
     <!-- Админ модалки -->
     <div id="studentAdminModal" class="modal hidden">
-        <div class="modal-content">
+        <div class="std-modal">
             <h3 id="studentAdminTitle">Ученик</h3>
             <label>Имя</label><input type="text" id="adminStudentName">
             <label>Логин</label><input type="text" id="adminStudentLogin">
@@ -329,7 +406,7 @@
     </div>
     
     <div id="teacherAdminModal" class="modal hidden">
-        <div class="modal-content">
+        <div class="std-modal">
             <h3 id="teacherAdminTitle">Учитель</h3>
             <label>Имя</label><input type="text" id="adminTeacherName">
             <label>Логин</label><input type="text" id="adminTeacherLogin">
@@ -429,6 +506,12 @@
             thName.innerText = 'Ученик';
             trHead.appendChild(thName);
 
+            // СТОЛБЕЦ СРЕДНЕГО БАЛЛА
+            const thAvg = document.createElement('th');
+            thAvg.className = 'avg-col';
+            thAvg.innerText = 'Ср. балл';
+            trHead.appendChild(thAvg);
+
             appData.columns.forEach(col => {
                 const th = document.createElement('th');
                 th.className = 'date-header';
@@ -453,6 +536,26 @@
                 nameTd.className = 'student-name';
                 nameTd.innerText = student.name;
                 tr.appendChild(nameTd);
+
+                // РАСЧЕТ СРЕДНЕГО БАЛЛА ДЛЯ УЧЕНИКА
+                let sum = 0;
+                let count = 0;
+                appData.columns.forEach(col => {
+                    const key = `${student.id}-${col.id}`;
+                    if (appData.subjects[currentSubject].grades[key]) {
+                        const g = appData.subjects[currentSubject].grades[key].grade;
+                        if (!isNaN(g)) {
+                            sum += g;
+                            count++;
+                        }
+                    }
+                });
+                const avgValue = count > 0 ? (sum / count).toFixed(2) : '-';
+
+                const avgTd = document.createElement('td');
+                avgTd.className = 'avg-col';
+                avgTd.innerText = avgValue;
+                tr.appendChild(avgTd);
 
                 appData.columns.forEach(col => {
                     const td = document.createElement('td');
@@ -538,7 +641,7 @@
         function openAddColumnModal() {
             document.getElementById('newColDate').value = '';
             document.getElementById('newColTheme').value = '';
-            document.getElementById('newColType').value = 'Устный ответ';
+            document.getElementById('newColType').value = 'Урок';
             document.getElementById('addColumnModal').classList.remove('hidden');
         }
 
@@ -585,14 +688,16 @@
             selectedGrade = gradeData ? gradeData.grade : null;
             isDotSelected = gradeData ? (gradeData.isDot || false) : false;
             
-            document.getElementById('modalTitle').innerText = `${student.name} — ${column.date}`;
-            document.getElementById('modalTypeInfo').innerText = `Работа: ${column.type}`;
+            document.getElementById('modalTitle').innerText = `${student.name} на ${column.date}`;
+            
+            // Устанавливаем тип работы из столбца или из сохраненной оценки
+            document.getElementById('inputType').value = gradeData && gradeData.type ? gradeData.type : (column.type === 'Урок' ? 'Ответ на уроке' : column.type);
             document.getElementById('inputTheme').value = gradeData ? (gradeData.theme || '') : column.theme || '';
             document.getElementById('inputComment').value = gradeData ? (gradeData.comment || '') : '';
             
-            document.querySelectorAll('.grades-grid button').forEach(b => {
+            document.querySelectorAll('.g-btn').forEach(b => {
                 b.classList.remove('active');
-                if (b.innerText == selectedGrade) b.classList.add('active');
+                if (parseInt(b.innerText) === selectedGrade) b.classList.add('active');
             });
 
             const dotToggle = document.getElementById('dotToggle');
@@ -601,15 +706,14 @@
             document.getElementById('dotDateContainer').style.display = isDotSelected ? 'block' : 'none';
             if (gradeData && gradeData.dueDate) document.getElementById('inputDueDate').value = gradeData.dueDate;
 
-            document.getElementById('btnDelete').style.display = gradeData ? 'block' : 'none';
             document.getElementById('gradeModal').classList.remove('hidden');
         }
 
         function selectGrade(g) {
             selectedGrade = g;
-            document.querySelectorAll('.grades-grid button').forEach(b => {
+            document.querySelectorAll('.g-btn').forEach(b => {
                 b.classList.remove('active');
-                if (b.innerText == g) b.classList.add('active');
+                if (parseInt(b.innerText) === g) b.classList.add('active');
             });
         }
 
@@ -623,6 +727,7 @@
             if (!selectedGrade) return alert('Выберите оценку');
 
             const dueDate = isDotSelected ? document.getElementById('inputDueDate').value : null;
+            const type = document.getElementById('inputType').value;
 
             await fetch('/api/grade', {
                 method: 'POST', headers: { 'Content-Type': 'application/json' },
@@ -630,6 +735,7 @@
                     subject: currentSubject, studentId: activeCell.studentId, columnId: activeCell.columnId,
                     grade: selectedGrade, comment: document.getElementById('inputComment').value,
                     theme: document.getElementById('inputTheme').value,
+                    type: type,
                     isDot: isDotSelected, dueDate: dueDate
                 })
             });
@@ -637,14 +743,9 @@
             await loadAppData();
         }
 
-        async function deleteGrade() {
-            if (!confirm('Удалить?')) return;
-            await fetch('/api/grade', {
-                method: 'POST', headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ subject: currentSubject, studentId: activeCell.studentId, columnId: activeCell.columnId, grade: null })
-            });
+        function addAnotherGrade() {
+            // Просто закрываем текущее и предлагаем выбрать другой столбец
             closeModal('gradeModal');
-            await loadAppData();
         }
 
         // --- АДМИНИСТРИРОВАНИЕ ---
@@ -898,6 +999,7 @@
             });
         }
 
+        // ОТРИСОВКА ОЦЕНОК У УЧЕНИКА С ГРУППИРОВКОЙ ПО ПРЕДМЕТАМ И СРЕДНИМ БАЛЛОМ
         function renderStudentGrades() {
             const container = document.getElementById('studentView-grades');
             container.innerHTML = '<h2 style="color:white; margin-bottom:15px;">Мои оценки</h2>';
@@ -905,29 +1007,65 @@
             let hasGrades = false;
             Object.keys(appData.subjects).forEach(subj => {
                 const grades = appData.subjects[subj].grades;
+                const studentGrades = [];
+                let sum = 0;
+                let count = 0;
+
+                // Собираем все оценки по этому предмету для текущего ученика
                 Object.keys(grades).forEach(key => {
                     if(key.startsWith(`${currentUser.id}-`)) {
-                        hasGrades = true;
                         const colId = key.split('-')[1];
                         const col = appData.columns.find(c => c.id == colId);
-                        const g = grades[key];
-                        
                         if(col) {
-                            container.innerHTML += `
-                                <div class="s-card" style="padding:15px; margin-bottom:10px;">
-                                    <div style="display:flex; justify-content:space-between; width:100%;">
-                                        <div>
-                                            <div style="font-weight:600;">${subj}</div>
-                                            <div style="font-size:12px; color:#aaa;">${col.type} • ${col.date}</div>
-                                            ${g.theme ? `<div style="font-size:12px; color:#aaa;">Тема: ${g.theme}</div>` : ''}
-                                        </div>
-                                        <div style="font-size:24px; font-weight:bold; color:white;">${g.grade}${g.isDot ? '.' : ''}</div>
-                                    </div>
-                                </div>
-                            `;
+                            const g = grades[key];
+                            studentGrades.push({ grade: g.grade, type: g.type || col.type, date: col.date, theme: g.theme, isDot: g.isDot });
+                            if (!isNaN(g.grade)) {
+                                sum += g.grade;
+                                count++;
+                            }
                         }
                     }
                 });
+
+                if (studentGrades.length > 0) {
+                    hasGrades = true;
+                    const avgValue = count > 0 ? (sum / count).toFixed(2) : '-';
+
+                    // Сортируем оценки по дате (сначала новые)
+                    studentGrades.sort((a, b) => {
+                        const [d1, m1] = a.date.split('.').map(Number);
+                        const [d2, m2] = b.date.split('.').map(Number);
+                        return (m2 * 100 + d2) - (m1 * 100 + d1);
+                    });
+
+                    const block = document.createElement('div');
+                    block.style.marginBottom = "20px";
+                    block.innerHTML = `
+                        <div style="display:flex; justify-content:space-between; align-items:center; padding: 0 5px; margin-bottom: 10px;">
+                            <h3 style="color:white; font-size:18px;">${subj}</h3>
+                            <div class="s-avg-badge">Ср. балл: ${avgValue}</div>
+                        </div>
+                    `;
+
+                    studentGrades.forEach(g => {
+                        const item = document.createElement('div');
+                        item.className = 's-card';
+                        item.style.padding = '12px';
+                        item.style.marginBottom = '8px';
+                        item.innerHTML = `
+                            <div style="display:flex; justify-content:space-between; align-items:center; width:100%;">
+                                <div>
+                                    <div style="font-size:14px; font-weight:600; color:white;">${g.grade}${g.isDot ? '.' : ''}</div>
+                                    <div style="font-size:12px; color:#aaa; margin-top:2px;">${g.type} • ${g.date}</div>
+                                    ${g.theme ? `<div style="font-size:11px; color:#666; margin-top:2px;">Тема: ${g.theme}</div>` : ''}
+                                </div>
+                            </div>
+                        `;
+                        block.appendChild(item);
+                    });
+
+                    container.appendChild(block);
+                }
             });
             
             if(!hasGrades) container.innerHTML += '<p style="color:#aaa; text-align:center;">Оценок пока нет</p>';
