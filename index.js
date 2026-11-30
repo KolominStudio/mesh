@@ -11,7 +11,6 @@ const JOURNAL_FILE = path.join(DATA_DIR, 'journal.json');
 app.use(express.json());
 app.use(express.static(path.join(__dirname, 'public')));
 
-// Инициализация БД
 function initDB() {
     if (!fs.existsSync(DATA_DIR)) fs.mkdirSync(DATA_DIR, { recursive: true });
     
@@ -25,7 +24,6 @@ function initDB() {
             "Яковлев Тимур", "Яковлева Есения", "Антонов Марк", "Борисова Варвара", "Виноградов Владислав"
         ];
 
-        // Генерация всех дат по будням
         const columns = [];
         let currentDate = new Date(2026, 10, 24);
         const endDate = new Date(2027, 4, 25);
@@ -59,7 +57,6 @@ function initDB() {
     }
 }
 
-// API Вход
 app.post('/api/login', (req, res) => {
     const data = JSON.parse(fs.readFileSync(JOURNAL_FILE, 'utf-8'));
     const { login, password } = req.body;
@@ -73,7 +70,6 @@ app.post('/api/login', (req, res) => {
     res.status(401).json({ error: 'Неверный логин или пароль' });
 });
 
-// Получить данные
 app.get('/api/data', (req, res) => {
     const { role, studentId } = req.query;
     const data = JSON.parse(fs.readFileSync(JOURNAL_FILE, 'utf-8'));
@@ -99,45 +95,44 @@ app.get('/api/data', (req, res) => {
     res.json(data);
 });
 
-// Сохранение оценки
+// Сохранение оценки с точкой
 app.post('/api/grade', (req, res) => {
-    const { subject, studentId, columnId, grade, comment, theme } = req.body;
+    const { subject, studentId, columnId, grade, comment, theme, isDot, dueDate } = req.body;
     const data = JSON.parse(fs.readFileSync(JOURNAL_FILE, 'utf-8'));
     const key = `${studentId}-${columnId}`;
     
     if (grade === null) delete data.subjects[subject].grades[key];
-    else data.subjects[subject].grades[key] = { grade: Number(grade), comment, theme };
+    else data.subjects[subject].grades[key] = { 
+        grade: Number(grade), 
+        comment, 
+        theme,
+        isDot: isDot || false,
+        dueDate: dueDate || null
+    };
     
     fs.writeFileSync(JOURNAL_FILE, JSON.stringify(data, null, 2));
     res.json({ success: true });
 });
 
-// Добавление нового столбца
+// Добавление нового столбца с правильной сортировкой (ММ * 100 + ДД)
 app.post('/api/column', (req, res) => {
-    const { date, type, theme, hw } = req.body;
+    const { date, type, theme } = req.body;
     const data = JSON.parse(fs.readFileSync(JOURNAL_FILE, 'utf-8'));
     
     const newId = data.columns.length > 0 ? Math.max(...data.columns.map(c => c.id)) + 1 : 1;
     data.columns.push({ id: newId, date, type, theme });
     
+    // Сортировка: сначала по месяцу, потом по дню (чтобы 24.11 было раньше 01.01)
     data.columns.sort((a, b) => {
         const [d1, m1] = a.date.split('.').map(Number);
         const [d2, m2] = b.date.split('.').map(Number);
         return (m1 * 100 + d1) - (m2 * 100 + d2);
     });
 
-    if (hw) data.subjects[req.body.subject].homework = hw;
-    if (type === 'Контрольная работа') {
-        const subj = data.subjects[req.body.subject];
-        if (!subj.tests) subj.tests = [];
-        if (!subj.tests.find(t => t.date === date)) subj.tests.push({ date, theme: theme || 'Контрольная', type: 'Контрольная работа' });
-    }
-
     fs.writeFileSync(JOURNAL_FILE, JSON.stringify(data, null, 2));
     res.json({ success: true, columns: data.columns });
 });
 
-// Настройки дня (ДЗ + Контрольная)
 app.post('/api/date-settings', (req, res) => {
     const { date, hw, isTest, testTheme, subject } = req.body;
     const data = JSON.parse(fs.readFileSync(JOURNAL_FILE, 'utf-8'));
@@ -153,12 +148,10 @@ app.post('/api/date-settings', (req, res) => {
             subj.tests = subj.tests.filter(t => t.date !== date);
         }
     }
-
     fs.writeFileSync(JOURNAL_FILE, JSON.stringify(data, null, 2));
     res.json({ success: true });
 });
 
-// Замены
 app.post('/api/admin/substitution', (req, res) => {
     const { action, date, subject, newTeacherId } = req.body;
     const data = JSON.parse(fs.readFileSync(JOURNAL_FILE, 'utf-8'));
@@ -173,7 +166,6 @@ app.post('/api/admin/substitution', (req, res) => {
     res.json({ success: true, substitutions: data.substitutions });
 });
 
-// Остальные API (ученики, учителя) оставляем как были...
 app.post('/api/admin/student', (req, res) => {
     const { action, studentData, studentId } = req.body;
     const data = JSON.parse(fs.readFileSync(JOURNAL_FILE, 'utf-8'));
