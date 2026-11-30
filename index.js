@@ -11,6 +11,21 @@ const JOURNAL_FILE = path.join(DATA_DIR, 'journal.json');
 app.use(express.json());
 app.use(express.static(path.join(__dirname, 'public')));
 
+// Функция правильной сортировки учебного года
+function sortColumns(columns) {
+    return columns.sort((a, b) => {
+        const [d1, m1] = a.date.split('.').map(Number);
+        const [d2, m2] = b.date.split('.').map(Number);
+        
+        // Смещаем месяцы: Сентябрь (9) -> 1, ..., Декабрь (12) -> 4, Январь (1) -> 5, ..., Август (8) -> 12
+        const w1 = (m1 >= 9 ? m1 - 8 : m1 + 4) * 100 + d1;
+        const w2 = (m2 >= 9 ? m2 - 8 : m2 + 4) * 100 + d2;
+        
+        if (w1 !== w2) return w1 - w2;
+        return a.id - b.id; // Если даты совпадают, сортируем по порядку добавления
+    });
+}
+
 function initDB() {
     if (!fs.existsSync(DATA_DIR)) fs.mkdirSync(DATA_DIR, { recursive: true });
     
@@ -25,8 +40,8 @@ function initDB() {
         ];
 
         const columns = [];
-        let currentDate = new Date(2026, 10, 24);
-        const endDate = new Date(2027, 4, 25);
+        let currentDate = new Date(2026, 10, 24); // Ноябрь 2026
+        const endDate = new Date(2027, 4, 25); // Май 2027
         let colId = 1;
 
         while (currentDate <= endDate) {
@@ -95,7 +110,6 @@ app.get('/api/data', (req, res) => {
     res.json(data);
 });
 
-// Сохранение оценки с точкой
 app.post('/api/grade', (req, res) => {
     const { subject, studentId, columnId, grade, comment, theme, isDot, dueDate } = req.body;
     const data = JSON.parse(fs.readFileSync(JOURNAL_FILE, 'utf-8'));
@@ -114,7 +128,6 @@ app.post('/api/grade', (req, res) => {
     res.json({ success: true });
 });
 
-// Добавление нового столбца с правильной сортировкой (ММ * 100 + ДД)
 app.post('/api/column', (req, res) => {
     const { date, type, theme } = req.body;
     const data = JSON.parse(fs.readFileSync(JOURNAL_FILE, 'utf-8'));
@@ -122,12 +135,8 @@ app.post('/api/column', (req, res) => {
     const newId = data.columns.length > 0 ? Math.max(...data.columns.map(c => c.id)) + 1 : 1;
     data.columns.push({ id: newId, date, type, theme });
     
-    // Сортировка: сначала по месяцу, потом по дню (чтобы 24.11 было раньше 01.01)
-    data.columns.sort((a, b) => {
-        const [d1, m1] = a.date.split('.').map(Number);
-        const [d2, m2] = b.date.split('.').map(Number);
-        return (m1 * 100 + d1) - (m2 * 100 + d2);
-    });
+    // ПРАВИЛЬНАЯ СОРТИРОВКА
+    sortColumns(data.columns);
 
     fs.writeFileSync(JOURNAL_FILE, JSON.stringify(data, null, 2));
     res.json({ success: true, columns: data.columns });
