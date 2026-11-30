@@ -72,18 +72,18 @@
         th { background: #f9fafb; font-weight: 600; padding: 4px; position: sticky; top: 0; z-index: 10; cursor: pointer; vertical-align: top; }
         th:hover { background: #e5f0fa; }
         
-        td.cell { cursor: pointer; font-weight: bold; font-size: 14px; color: #1f2937; }
+        td.cell { cursor: pointer; font-weight: bold; font-size: 14px; color: #1f2937; position: relative; }
         td.cell:hover { background: #e5f0fa; }
 
         .th-date { display: block; font-weight: bold; color: var(--t-blue); font-size: 11px; }
         .th-type { display: block; font-size: 9px; color: var(--t-gray); margin-top: 2px; }
-        .dot-mark { font-size: 10px; color: #ef4444; font-weight: bold; position: absolute; top: 2px; right: 4px;}
+        .dot-mark { font-size: 14px; color: #ef4444; font-weight: bold; position: absolute; top: 0; right: 4px;}
 
         /* Мобильный список */
         .mobile-list { display: none; flex-direction: column; gap: 10px; padding: 10px; }
         .mobile-card { background: #fff; padding: 10px; border-radius: 8px; border: 1px solid var(--t-border); display: flex; justify-content: space-between; align-items: center; }
         .mobile-card .grades-preview { display: flex; gap: 5px; margin-top: 5px; flex-wrap: wrap; }
-        .mobile-card .grade-preview-item { width: 28px; height: 28px; border-radius: 6px; background: #e5e7eb; color: #1f2937; display: flex; align-items: center; justify-content: center; font-weight: bold; font-size: 13px; cursor: pointer; }
+        .mobile-card .grade-preview-item { width: 28px; height: 28px; border-radius: 6px; background: #e5e7eb; color: #1f2937; display: flex; align-items: center; justify-content: center; font-weight: bold; font-size: 13px; cursor: pointer; position: relative; }
 
         /* Ученик */
         #studentScreen { display: flex; flex-direction: column; background: var(--s-bg); color: var(--s-text); height: 100vh; width: 100%; max-width: 600px; margin: 0 auto; position: relative; }
@@ -200,7 +200,6 @@
         </div>
         
         <div id="studentView-schedule" style="flex:1; display:flex; flex-direction:column;">
-            <!-- Лента с датами -->
             <div class="s-dates-bar" id="datesContainer"></div>
             <div class="s-content" id="studentScheduleContent"></div>
         </div>
@@ -232,7 +231,6 @@
                 <button onclick="selectGrade(3)">3</button><button onclick="selectGrade(2)">2</button>
             </div>
             
-            <!-- ТОЧКА -->
             <div class="toggle-group" onclick="toggleDot()">
                 <span style="font-size:13px; font-weight:500;">Точка (исправить)</span>
                 <div class="toggle" id="dotToggle"></div>
@@ -350,7 +348,7 @@
         let activeCell = { studentId: null, columnId: null };
         let selectedGrade = null;
         let isDotSelected = false;
-        let currentStudentDate = null; // Выбранная дата у ученика
+        let currentStudentDate = null; 
         
         let adminEditStudentId = null;
         let adminEditTeacherId = null;
@@ -394,7 +392,7 @@
                 renderSubstitutionsPanel();
             } else {
                 document.getElementById('studentScreen').classList.remove('hidden');
-                renderStudentDatesBar(); // Рисуем даты
+                renderStudentDatesBar();
                 switchStudentTab('schedule');
             }
         }
@@ -475,7 +473,6 @@
                 });
                 tbody.appendChild(tr);
 
-                // Мобилка
                 const card = document.createElement('div');
                 card.className = 'mobile-card';
                 let gradesHtml = '';
@@ -598,7 +595,6 @@
                 if (b.innerText == selectedGrade) b.classList.add('active');
             });
 
-            // Обработка точки
             const dotToggle = document.getElementById('dotToggle');
             if (isDotSelected) dotToggle.classList.add('active'); else dotToggle.classList.remove('active');
             
@@ -776,7 +772,6 @@
             const subjSel = document.getElementById('subSubject');
             const teachSel = document.getElementById('subTeacher');
 
-            // Берем уникальные даты из колонок
             const uniqueDates = [...new Set(appData.columns.map(c => c.date))];
             dateSel.innerHTML = uniqueDates.slice(0, 30).map(d => `<option value="${d}">${d}</option>`).join('');
             subjSel.innerHTML = Object.keys(appData.subjects).map(s => `<option value="${s}">${s}</option>`).join('');
@@ -815,16 +810,14 @@
         }
 
         // --- УЧЕНИК ---
-        // Отрисовка ленты с датами (вместо недель)
         function renderStudentDatesBar() {
             const container = document.getElementById('datesContainer');
             container.innerHTML = '';
             
-            // Получаем уникальные даты из всех столбцов
             const uniqueDates = [...new Set(appData.columns.map(c => c.date))];
             
             if (uniqueDates.length > 0 && !currentStudentDate) {
-                currentStudentDate = uniqueDates[0]; // Выбираем первую по умолчанию
+                currentStudentDate = uniqueDates[0]; 
             }
 
             uniqueDates.forEach(date => {
@@ -833,8 +826,8 @@
                 div.innerText = date;
                 div.onclick = () => {
                     currentStudentDate = date;
-                    renderStudentDatesBar(); // Перерисовываем выделение
-                    switchStudentTab('schedule'); // Обновляем контент
+                    renderStudentDatesBar();
+                    switchStudentTab('schedule');
                 };
                 container.appendChild(div);
             });
@@ -869,7 +862,6 @@
                 const testInfo = tests.find(t => t.date === currentStudentDate);
                 const sub = appData.substitutions.find(s => s.date === currentStudentDate && s.subject === subj);
 
-                // Ищем столбцы для этого дня
                 const dayCols = appData.columns.filter(c => c.date === currentStudentDate);
 
                 const div = document.createElement('div');
