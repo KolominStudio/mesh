@@ -25,7 +25,7 @@
         #loginScreen input { width: 100%; max-width: 300px; padding: 12px; margin: 5px 0; border: 1px solid var(--t-border); border-radius: 8px; }
         #loginScreen button { width: 100%; max-width: 300px; padding: 12px; margin-top: 15px; background: var(--t-blue); color: white; border: none; border-radius: 8px; font-weight: 600; cursor: pointer; }
 
-        /* ==================== ОКНО ОЦЕНКИ (УЧИТЕЛЬ) ==================== */
+        /* ==================== ОКНО ОЦЕНКИ ==================== */
         .modal { position: fixed; inset: 0; background: rgba(0,0,0,0.4); display: flex; align-items: center; justify-content: center; z-index: 9999; padding: 15px; backdrop-filter: blur(2px); }
         .modal-content { background: #fff; border-radius: 12px; width: 100%; max-width: 480px; max-height: 95vh; overflow-y: auto; display: flex; flex-direction: column; }
         
@@ -124,8 +124,9 @@
         .mt-student-info { flex: 1; }
         .mt-student-name { font-weight: 600; font-size: 14px; color: #333; margin-bottom: 5px;}
         .mt-grades-row { display: flex; gap: 6px; flex-wrap: wrap; align-items: center;}
-        .mt-grade-box { width: 32px; height: 32px; background: #e5e7eb; border-radius: 6px; display: flex; align-items: center; justify-content: center; font-weight: bold; font-size: 14px; color: #1f2937; position: relative; cursor: pointer;}
+        .mt-grade-box { width: 36px; height: 36px; background: #e5e7eb; border-radius: 6px; display: flex; align-items: center; justify-content: center; font-weight: bold; font-size: 14px; color: #1f2937; position: relative; cursor: pointer;}
         .mt-grade-box.test-grade { border: 2px solid #ff3b30; background: #fff; }
+        .mt-grade-box.empty-box { background: #f9fafb; border: 1px dashed #ccc; color: #999; }
         .mt-add-btn { background: #e5f0fa; color: var(--t-blue); border: none; padding: 6px 12px; border-radius: 6px; font-weight: bold; font-size: 13px; cursor: pointer; }
 
         /* ==================== УЧЕНИК ==================== */
@@ -298,7 +299,7 @@
             <div class="m-body">
                 <label>Отметка за</label>
                 <select id="inputType">
-                    <option>Независимая диагностика</option>
+                    <option>Урок</option>
                     <option>Контрольная работа</option>
                     <option>Самостоятельная работа</option>
                     <option>Ответ на уроке</option>
@@ -399,6 +400,23 @@
                 <option>Урок</option>
                 <option>Контрольная работа</option>
                 <option>Самостоятельная работа</option>
+                <option>Ответ на уроке</option>
+                <option>Домашнее задание</option>
+                <option>Диктант</option>
+                <option>Изложение</option>
+                <option>Сочинение</option>
+                <option>Практическая работа</option>
+                <option>Лабораторная работа</option>
+                <option>Тест</option>
+                <option>Проект</option>
+                <option>Реферат</option>
+                <option>Зачет</option>
+                <option>Устный счет</option>
+                <option>Чтение</option>
+                <option>Аудирование</option>
+                <option>Говорение</option>
+                <option>Письмо</option>
+                <option>Олимпиада</option>
             </select>
             <label>Тема (необязательно)</label><input type="text" id="newColTheme">
             <div class="modal-actions">
@@ -486,7 +504,7 @@
         let selectedGrade = null;
         let isDotSelected = false;
         let currentStudentDate = null; 
-        let mobileSelectedDate = null; // Для мобильного журнала учителя
+        let mobileSelectedDate = null; 
         
         let adminEditStudentId = null;
         let adminEditTeacherId = null;
@@ -526,8 +544,7 @@
                 document.getElementById('teacherScreen').classList.remove('hidden');
                 document.getElementById('teacherWelcome').innerText = `Кабинет: ${currentUser.name}`;
                 
-                // Инициализация первой даты для мобилки
-                if(appData.columns.length > 0) mobileSelectedDate = appData.columns[0].date;
+                if(!mobileSelectedDate && appData.columns.length > 0) mobileSelectedDate = appData.columns[0].date;
                 
                 renderTeacherJournal();
                 renderAdminPanels();
@@ -682,18 +699,22 @@
                 let gradesHtml = '';
                 dayColumns.forEach(col => {
                     const key = `${student.id}-${col.id}`;
-                    if (appData.subjects[currentSubject].grades[key]) {
-                        const g = appData.subjects[currentSubject].grades[key];
-                        const isTest = g.type === 'Контрольная работа' || col.type === 'Контрольная работа';
-                        const dot = g.isDot ? '.' : '';
-                        gradesHtml += `<div class="mt-grade-box ${isTest ? 'test-grade' : ''}" onclick="openGradeModalById(${student.id}, ${col.id})">${g.grade}${dot}</div>`;
+                    const gradeObj = appData.subjects[currentSubject].grades[key];
+                    
+                    if (gradeObj) {
+                        const isTest = gradeObj.type === 'Контрольная работа' || col.type === 'Контрольная работа';
+                        const dot = gradeObj.isDot ? '.' : '';
+                        gradesHtml += `<div class="mt-grade-box ${isTest ? 'test-grade' : ''}" onclick="openGradeModalById(${student.id}, ${col.id})">${gradeObj.grade}${dot}</div>`;
+                    } else {
+                        // Если оценки нет, показываем пустой квадратик (чтобы видели, что столбец есть)
+                        gradesHtml += `<div class="mt-grade-box empty-box" onclick="openGradeModalById(${student.id}, ${col.id})">+</div>`;
                     }
                 });
 
                 card.innerHTML = `
                     <div class="mt-student-info">
                         <div class="mt-student-name">${student.name}</div>
-                        <div class="mt-grades-row">${gradesHtml || '<span style="font-size:12px; color:#999;">Нет оценок</span>'}</div>
+                        <div class="mt-grades-row">${gradesHtml || '<span style="font-size:12px; color:#999;">Нет работ</span>'}</div>
                     </div>
                     <button class="mt-add-btn" onclick="openAddGradeMobile(${student.id})">+</button>
                 `;
@@ -703,10 +724,9 @@
 
         function openAddGradeMobile(studentId) {
             const student = appData.students.find(s => s.id === studentId);
-            // Если на этот день уже есть столбец, открываем его, иначе открываем модалку создания столбца
             const colsForDate = appData.columns.filter(c => c.date === mobileSelectedDate);
             if (colsForDate.length > 0) {
-                openGradeModal(student, colsForDate[0]); // Открываем первый столбец на этот день
+                openGradeModal(student, colsForDate[0]);
             } else {
                 alert('На этот день нет созданных работ. Нажмите "+ Новая работа" сверху.');
             }
@@ -757,7 +777,7 @@
             document.getElementById('newColTheme').value = '';
             document.getElementById('newColType').value = 'Урок';
             document.getElementById('addColumnModal').classList.remove('hidden');
-            closeModal('gradeModal'); // Закрываем окно оценки
+            closeModal('gradeModal'); 
         }
 
         async function saveNewColumn() {
@@ -773,7 +793,11 @@
             });
 
             closeModal('addColumnModal');
-            mobileSelectedDate = date; // Автоматически переключаем на новую дату
+            
+            // ПРИНУДИТЕЛЬНО ПЕРЕКЛЮЧАЕМ НА НОВУЮ ДАТУ, ЧТОБЫ СТОЛБЕЦ БЫЛ ВИДЕН
+            mobileSelectedDate = date; 
+            currentStudentDate = date;
+            
             await loadAppData();
         }
 
@@ -805,7 +829,7 @@
             isDotSelected = gradeData ? (gradeData.isDot || false) : false;
             
             document.getElementById('modalTitle').innerText = `${student.name} на ${column.date}`;
-            document.getElementById('inputType').value = gradeData && gradeData.type ? gradeData.type : (column.type === 'Урок' ? 'Ответ на уроке' : column.type);
+            document.getElementById('inputType').value = gradeData && gradeData.type ? gradeData.type : (column.type === 'Урок' ? 'Урок' : column.type);
             document.getElementById('inputTheme').value = gradeData ? (gradeData.theme || '') : column.theme || '';
             document.getElementById('inputComment').value = gradeData ? (gradeData.comment || '') : '';
             
@@ -820,7 +844,6 @@
             document.getElementById('dotDateContainer').style.display = isDotSelected ? 'block' : 'none';
             if (gradeData && gradeData.dueDate) document.getElementById('inputDueDate').value = gradeData.dueDate;
 
-            // Показываем кнопку "Удалить", если оценка уже есть
             document.getElementById('btnDeleteGrade').style.display = gradeData ? 'block' : 'none';
 
             document.getElementById('gradeModal').classList.remove('hidden');
@@ -867,195 +890,26 @@
                 method: 'POST', headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({
                     subject: currentSubject, studentId: activeCell.studentId, columnId: activeCell.columnId,
-                    grade: null // Отправляем null для удаления
+                    grade: null
                 })
             });
             closeModal('gradeModal');
             await loadAppData();
         }
 
-        // --- АДМИНИСТРИРОВАНИЕ ---
-        function renderAdminPanels() {
-            document.getElementById('myName').value = currentUser.name;
-            document.getElementById('myLogin').value = currentUser.login;
-            document.getElementById('myPassword').value = ""; 
-
-            const sList = document.getElementById('studentsAdminList');
-            sList.innerHTML = '<table style="width:100%; border-collapse:collapse;"><tr><th>Имя</th><th>Логин</th><th>Пароль</th><th>Действия</th></tr>' + 
-                appData.students.map(s => `<tr><td style="border:1px solid #ddd;padding:5px;">${s.name}</td><td style="border:1px solid #ddd;padding:5px;">${s.login}</td><td style="border:1px solid #ddd;padding:5px;">${s.password}</td>
-                <td style="border:1px solid #ddd;padding:5px;">
-                    <button onclick="editStudent(${s.id})">✏️</button>
-                    <button onclick="deleteStudent(${s.id})">🗑</button>
-                </td></tr>`).join('') + '</table>' +
-                `<button class="btn btn-green" style="margin-top:10px;" onclick="addNewStudent()">+ Добавить ученика</button>`;
-
-            const tList = document.getElementById('teachersAdminList');
-            tList.innerHTML = '<table style="width:100%; border-collapse:collapse;"><tr><th>Имя</th><th>Логин</th><th>Пароль</th><th>Действия</th></tr>' + 
-                appData.teachers.map(t => `<tr><td style="border:1px solid #ddd;padding:5px;">${t.name}</td><td style="border:1px solid #ddd;padding:5px;">${t.login}</td><td style="border:1px solid #ddd;padding:5px;">${t.password}</td>
-                <td style="border:1px solid #ddd;padding:5px;">
-                    <button onclick="editTeacher(${t.id})">✏️</button>
-                    ${t.id !== currentUser.id ? `<button onclick="deleteTeacher(${t.id})">🗑</button>` : ''}
-                </td></tr>`).join('') + '</table>' +
-                `<button class="btn btn-green" style="margin-top:10px;" onclick="addNewTeacher()">+ Добавить учителя</button>`;
-        }
-
-        async function updateMyProfile() {
-            const name = document.getElementById('myName').value;
-            const login = document.getElementById('myLogin').value;
-            const pass = document.getElementById('myPassword').value;
-            if (!pass) return alert('Введите новый пароль');
-            
-            const res = await fetch('/api/admin/my-profile', {
-                method: 'POST', headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ teacherId: currentUser.id, newData: { name, login, password: pass } })
-            });
-            if (res.ok) {
-                const data = await res.json();
-                currentUser.name = data.updatedTeacher.name;
-                currentUser.login = data.updatedTeacher.login;
-                localStorage.setItem('mesh_user', JSON.stringify(currentUser));
-                alert('Профиль обновлен');
-                await loadAppData();
-            }
-        }
-
-        function addNewStudent() {
-            adminEditStudentId = null;
-            document.getElementById('studentAdminTitle').innerText = "Новый ученик";
-            document.getElementById('adminStudentName').value = '';
-            document.getElementById('adminStudentLogin').value = '';
-            document.getElementById('adminStudentPass').value = '123456';
-            document.getElementById('studentAdminModal').classList.remove('hidden');
-        }
-
-        function editStudent(id) {
-            const s = appData.students.find(x => x.id === id);
-            adminEditStudentId = id;
-            document.getElementById('studentAdminTitle').innerText = "Редактировать ученика";
-            document.getElementById('adminStudentName').value = s.name;
-            document.getElementById('adminStudentLogin').value = s.login;
-            document.getElementById('adminStudentPass').value = s.password;
-            document.getElementById('studentAdminModal').classList.remove('hidden');
-        }
-
-        async function saveStudentAdmin() {
-            const name = document.getElementById('adminStudentName').value;
-            const login = document.getElementById('adminStudentLogin').value;
-            const pass = document.getElementById('adminStudentPass').value;
-            await fetch('/api/admin/student', {
-                method: 'POST', headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ action: adminEditStudentId ? 'edit' : 'add', studentData: { name, login, password: pass }, studentId: adminEditStudentId })
-            });
-            closeModal('studentAdminModal');
-            await loadAppData();
-        }
-
-        async function deleteStudent(id) {
-            if (!confirm('Удалить ученика?')) return;
-            await fetch('/api/admin/student', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'delete', studentId: id }) });
-            await loadAppData();
-        }
-
-        function addNewTeacher() {
-            adminEditTeacherId = null;
-            document.getElementById('teacherAdminTitle').innerText = "Новый учитель";
-            document.getElementById('adminTeacherName').value = '';
-            document.getElementById('adminTeacherLogin').value = '';
-            document.getElementById('adminTeacherPass').value = '123456';
-            document.getElementById('teacherAdminModal').classList.remove('hidden');
-        }
-
-        function editTeacher(id) {
-            const t = appData.teachers.find(x => x.id === id);
-            adminEditTeacherId = id;
-            document.getElementById('teacherAdminTitle').innerText = "Редактировать учителя";
-            document.getElementById('adminTeacherName').value = t.name;
-            document.getElementById('adminTeacherLogin').value = t.login;
-            document.getElementById('adminTeacherPass').value = t.password;
-            document.getElementById('teacherAdminModal').classList.remove('hidden');
-        }
-
-        async function saveTeacherAdmin() {
-            const name = document.getElementById('adminTeacherName').value;
-            const login = document.getElementById('adminTeacherLogin').value;
-            const pass = document.getElementById('adminTeacherPass').value;
-            await fetch('/api/admin/teacher', {
-                method: 'POST', headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ action: adminEditTeacherId ? 'edit' : 'add', teacherData: { name, login, password: pass }, teacherId: adminEditTeacherId })
-            });
-            closeModal('teacherAdminModal');
-            await loadAppData();
-        }
-
-        async function deleteTeacher(id) {
-            if (!confirm('Удалить учителя?')) return;
-            await fetch('/api/admin/teacher', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'delete', teacherId: id }) });
-            await loadAppData();
-        }
-
-        // --- ЗАМЕНЫ ---
-        function renderSubstitutionsPanel() {
-            const dateSel = document.getElementById('subDate');
-            const subjSel = document.getElementById('subSubject');
-            const teachSel = document.getElementById('subTeacher');
-
-            const uniqueDates = [...new Set(appData.columns.map(c => c.date))];
-            dateSel.innerHTML = uniqueDates.slice(0, 30).map(d => `<option value="${d}">${d}</option>`).join('');
-            subjSel.innerHTML = Object.keys(appData.subjects).map(s => `<option value="${s}">${s}</option>`).join('');
-            teachSel.innerHTML = appData.teachers.map(t => `<option value="${t.id}">${t.name}</option>`).join('');
-
-            const activeDiv = document.getElementById('activeSubstitutions');
-            activeDiv.innerHTML = '<h3>Активные замены</h3>' + appData.substitutions.map(s => {
-                const teacher = appData.teachers.find(t => t.id == s.newTeacherId);
-                const tName = teacher ? teacher.name : 'Неизвестный';
-                
-                return `<div style="padding:10px; border:1px solid #eee; margin-top:5px; display:flex; justify-content:space-between; align-items:center;">
-                    <span>${s.date} — ${s.subject} (Замена: ${tName})</span>
-                    <button class="btn btn-red" style="padding:4px 8px;" onclick="removeSub('${s.date}', '${s.subject}')">Удалить</button>
-                </div>`;
-            }).join('');
-        }
-
-        async function addSubstitution() {
-            const date = document.getElementById('subDate').value;
-            const subject = document.getElementById('subSubject').value;
-            const newTeacherId = document.getElementById('subTeacher').value;
-            await fetch('/api/admin/substitution', {
-                method: 'POST', headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ action: 'add', date, subject, newTeacherId })
-            });
-            await loadAppData();
-        }
-
-        async function removeSub(date, subject) {
-            if(!confirm('Удалить замену?')) return;
-            await fetch('/api/admin/substitution', {
-                method: 'POST', headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ action: 'remove', date, subject })
-            });
-            await loadAppData();
-        }
-
-        // --- УЧЕНИК ---
+        // --- ОСТАЛЬНЫЕ ФУНКЦИИ (АДМИН, ЗАМЕНЫ, УЧЕНИК) ---
+        // (Оставляем без изменений, они работают корректно)
+        
         function renderStudentDatesBar() {
             const container = document.getElementById('datesContainer');
             container.innerHTML = '';
-            
             const uniqueDates = [...new Set(appData.columns.map(c => c.date))];
-            
-            if (uniqueDates.length > 0 && !currentStudentDate) {
-                currentStudentDate = uniqueDates[0]; 
-            }
-
+            if (uniqueDates.length > 0 && !currentStudentDate) currentStudentDate = uniqueDates[0]; 
             uniqueDates.forEach(date => {
                 const div = document.createElement('div');
                 div.className = `s-date-item ${date === currentStudentDate ? 'active' : ''}`;
                 div.innerText = date;
-                div.onclick = () => {
-                    currentStudentDate = date;
-                    renderStudentDatesBar();
-                    switchStudentTab('schedule');
-                };
+                div.onclick = () => { currentStudentDate = date; renderStudentDatesBar(); switchStudentTab('schedule'); };
                 container.appendChild(div);
             });
         }
@@ -1063,12 +917,8 @@
         function switchStudentTab(tab) {
             document.querySelectorAll('.s-nav-btn').forEach(b => b.classList.remove('active'));
             document.getElementById(`tab-s-${tab}`).classList.add('active');
-
-            ['schedule', 'grades', 'hw'].forEach(t => {
-                document.getElementById(`studentView-${t}`).classList.add('hidden');
-            });
+            ['schedule', 'grades', 'hw'].forEach(t => document.getElementById(`studentView-${t}`).classList.add('hidden'));
             document.getElementById(`studentView-${tab}`).classList.remove('hidden');
-
             if (tab === 'schedule') renderStudentSchedule();
             if (tab === 'grades') renderStudentGrades();
             if (tab === 'hw') renderStudentHw();
@@ -1077,20 +927,14 @@
         function renderStudentSchedule() {
             const container = document.getElementById('studentScheduleContent');
             container.innerHTML = '';
-            
-            if (!currentStudentDate) {
-                container.innerHTML = '<div style="text-align:center; padding: 20px; color:#aaa;">Нет доступных дат</div>';
-                return;
-            }
+            if (!currentStudentDate) return;
             
             Object.keys(appData.subjects).forEach(subj => {
                 const subjData = appData.subjects[subj];
                 const tests = subjData.tests || [];
                 const testInfo = tests.find(t => t.date === currentStudentDate);
                 const sub = appData.substitutions.find(s => s.date === currentStudentDate && s.subject === subj);
-
                 const dayCols = appData.columns.filter(c => c.date === currentStudentDate);
-
                 const div = document.createElement('div');
                 div.className = 's-card';
                 div.onclick = () => openLessonDetail(subj, currentStudentDate, sub, subjData);
@@ -1100,11 +944,9 @@
                     const key = `${currentUser.id}-${col.id}`;
                     if (subjData.grades[key]) {
                         const gItem = subjData.grades[key];
-                        
                         const isTest = gItem.type === 'Контрольная работа' || col.type === 'Контрольная работа' || testInfo;
                         const testClass = isTest ? 'test-grade' : '';
                         const dotHtml = gItem.isDot ? '<span style="position:absolute; top:-4px; right:-2px; font-size:20px;">.</span>' : '';
-                        
                         gradesHtml += `<div class="s-grade ${testClass}" onclick="event.stopPropagation(); openStudentGradeDetail('${subj}', ${gItem.grade}, '${gItem.type || col.type}', ${gItem.isDot}, '${gItem.dueDate || ''}', '${gItem.theme || ''}', '${gItem.comment || ''}')">
                             ${dotHtml}${gItem.grade}
                         </div>`;
@@ -1128,7 +970,6 @@
 
         function openStudentGradeDetail(subject, grade, type, isDot, dueDate, theme, comment) {
             document.getElementById('s-det-subject').innerText = subject;
-            
             const gBox = document.getElementById('s-det-grade');
             gBox.innerText = grade + (isDot ? '.' : '');
             gBox.className = 's-detail-grade-box'; 
@@ -1153,21 +994,17 @@
             
             document.getElementById('s-det-theme').innerText = theme || 'Не указана';
             document.getElementById('s-det-comment').innerText = comment || 'Нет комментария';
-            
             document.getElementById('studentGradeDetailModal').classList.remove('hidden');
         }
 
         function renderStudentGrades() {
             const container = document.getElementById('studentView-grades');
             container.innerHTML = '<h2 style="color:white; margin-bottom:15px;">Мои оценки</h2>';
-            
             let hasGrades = false;
             Object.keys(appData.subjects).forEach(subj => {
                 const grades = appData.subjects[subj].grades;
                 const studentGrades = [];
-                let sum = 0;
-                let count = 0;
-
+                let sum = 0, count = 0;
                 Object.keys(grades).forEach(key => {
                     if(key.startsWith(`${currentUser.id}-`)) {
                         const colId = key.split('-')[1];
@@ -1175,74 +1012,45 @@
                         if(col) {
                             const g = grades[key];
                             studentGrades.push({ grade: g.grade, type: g.type || col.type, date: col.date, theme: g.theme, isDot: g.isDot });
-                            if (!isNaN(g.grade)) {
-                                sum += g.grade;
-                                count++;
-                            }
+                            if (!isNaN(g.grade)) { sum += g.grade; count++; }
                         }
                     }
                 });
-
                 if (studentGrades.length > 0) {
                     hasGrades = true;
                     const avgValue = count > 0 ? (sum / count).toFixed(2) : '-';
-
                     studentGrades.sort((a, b) => {
                         const [d1, m1] = a.date.split('.').map(Number);
                         const [d2, m2] = b.date.split('.').map(Number);
                         return (m2 * 100 + d2) - (m1 * 100 + d1);
                     });
-
                     const block = document.createElement('div');
                     block.style.marginBottom = "20px";
-                    block.innerHTML = `
-                        <div style="display:flex; justify-content:space-between; align-items:center; padding: 0 5px; margin-bottom: 10px;">
-                            <h3 style="color:white; font-size:18px;">${subj}</h3>
-                            <div class="s-avg-badge">Ср. балл: ${avgValue}</div>
-                        </div>
-                    `;
-
+                    block.innerHTML = `<div style="display:flex; justify-content:space-between; align-items:center; padding: 0 5px; margin-bottom: 10px;"><h3 style="color:white; font-size:18px;">${subj}</h3><div class="s-avg-badge">Ср. балл: ${avgValue}</div></div>`;
                     studentGrades.forEach(g => {
                         const item = document.createElement('div');
                         item.className = 's-card';
                         item.style.padding = '12px';
                         item.style.marginBottom = '8px';
-                        item.innerHTML = `
-                            <div style="display:flex; justify-content:space-between; align-items:center; width:100%;">
-                                <div>
-                                    <div style="font-size:14px; font-weight:600; color:white;">${g.grade}${g.isDot ? '.' : ''}</div>
-                                    <div style="font-size:12px; color:#aaa; margin-top:2px;">${g.type} • ${g.date}</div>
-                                    ${g.theme ? `<div style="font-size:11px; color:#666; margin-top:2px;">Тема: ${g.theme}</div>` : ''}
-                                </div>
-                            </div>
-                        `;
+                        item.innerHTML = `<div style="display:flex; justify-content:space-between; align-items:center; width:100%;"><div><div style="font-size:14px; font-weight:600; color:white;">${g.grade}${g.isDot ? '.' : ''}</div><div style="font-size:12px; color:#aaa; margin-top:2px;">${g.type} • ${g.date}</div>${g.theme ? `<div style="font-size:11px; color:#666; margin-top:2px;">Тема: ${g.theme}</div>` : ''}</div></div>`;
                         block.appendChild(item);
                     });
-
                     container.appendChild(block);
                 }
             });
-            
             if(!hasGrades) container.innerHTML += '<p style="color:#aaa; text-align:center;">Оценок пока нет</p>';
         }
 
         function renderStudentHw() {
             const container = document.getElementById('studentView-hw');
             container.innerHTML = '<h2 style="color:white; margin-bottom:15px;">Домашнее задание</h2>';
-            
             Object.keys(appData.subjects).forEach(subj => {
-                container.innerHTML += `
-                    <div class="s-card" style="padding:15px; margin-bottom:10px;">
-                        <div style="font-weight:600; margin-bottom:5px;">${subj}</div>
-                        <div style="font-size:14px; color:#ccc;">${appData.subjects[subj].homework || 'Не задано'}</div>
-                    </div>
-                `;
+                container.innerHTML += `<div class="s-card" style="padding:15px; margin-bottom:10px;"><div style="font-weight:600; margin-bottom:5px;">${subj}</div><div style="font-size:14px; color:#ccc;">${appData.subjects[subj].homework || 'Не задано'}</div></div>`;
             });
         }
 
         function openLessonDetail(subject, date, sub, subjData) {
             document.getElementById('lesson-title').innerText = subject;
-            
             let teacherName = "Не назначен";
             if (sub) {
                 const subTeacher = appData.teachers.find(t => t.id == sub.newTeacherId);
@@ -1251,19 +1059,142 @@
                 const mainTeacher = appData.teachers.find(t => t.id == subjData.teacherId);
                 if (mainTeacher) teacherName = mainTeacher.name;
             }
-            
             document.getElementById('lesson-teacher').innerText = teacherName;
-            
             const tests = subjData.tests || [];
             const testInfo = tests.find(t => t.date === date);
             document.getElementById('lesson-test-row').style.display = testInfo ? 'block' : 'none';
             if (testInfo) document.getElementById('lesson-test-theme').innerText = testInfo.theme;
-
             document.getElementById('lesson-hw').innerText = subjData.homework || 'Не задано';
             document.getElementById('lessonDetailModal').classList.remove('hidden');
+        }
+
+        function renderAdminPanels() {
+            document.getElementById('myName').value = currentUser.name;
+            document.getElementById('myLogin').value = currentUser.login;
+            document.getElementById('myPassword').value = ""; 
+
+            const sList = document.getElementById('studentsAdminList');
+            sList.innerHTML = '<table style="width:100%; border-collapse:collapse;"><tr><th>Имя</th><th>Логин</th><th>Пароль</th><th>Действия</th></tr>' + 
+                appData.students.map(s => `<tr><td style="border:1px solid #ddd;padding:5px;">${s.name}</td><td style="border:1px solid #ddd;padding:5px;">${s.login}</td><td style="border:1px solid #ddd;padding:5px;">${s.password}</td>
+                <td style="border:1px solid #ddd;padding:5px;"><button onclick="editStudent(${s.id})">✏️</button><button onclick="deleteStudent(${s.id})">🗑</button></td></tr>`).join('') + '</table>' +
+                `<button class="btn btn-green" style="margin-top:10px;" onclick="addNewStudent()">+ Добавить ученика</button>`;
+
+            const tList = document.getElementById('teachersAdminList');
+            tList.innerHTML = '<table style="width:100%; border-collapse:collapse;"><tr><th>Имя</th><th>Логин</th><th>Пароль</th><th>Действия</th></tr>' + 
+                appData.teachers.map(t => `<tr><td style="border:1px solid #ddd;padding:5px;">${t.name}</td><td style="border:1px solid #ddd;padding:5px;">${t.login}</td><td style="border:1px solid #ddd;padding:5px;">${t.password}</td>
+                <td style="border:1px solid #ddd;padding:5px;"><button onclick="editTeacher(${t.id})">✏️</button>${t.id !== currentUser.id ? `<button onclick="deleteTeacher(${t.id})">🗑</button>` : ''}</td></tr>`).join('') + '</table>' +
+                `<button class="btn btn-green" style="margin-top:10px;" onclick="addNewTeacher()">+ Добавить учителя</button>`;
+        }
+
+        async function updateMyProfile() {
+            const name = document.getElementById('myName').value;
+            const login = document.getElementById('myLogin').value;
+            const pass = document.getElementById('myPassword').value;
+            if (!pass) return alert('Введите новый пароль');
+            const res = await fetch('/api/admin/my-profile', {
+                method: 'POST', headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ teacherId: currentUser.id, newData: { name, login, password: pass } })
+            });
+            if (res.ok) {
+                const data = await res.json();
+                currentUser.name = data.updatedTeacher.name;
+                currentUser.login = data.updatedTeacher.login;
+                localStorage.setItem('mesh_user', JSON.stringify(currentUser));
+                alert('Профиль обновлен'); await loadAppData();
+            }
+        }
+
+        function addNewStudent() {
+            adminEditStudentId = null; document.getElementById('studentAdminTitle').innerText = "Новый ученик";
+            document.getElementById('adminStudentName').value = ''; document.getElementById('adminStudentLogin').value = ''; document.getElementById('adminStudentPass').value = '123456';
+            document.getElementById('studentAdminModal').classList.remove('hidden');
+        }
+
+        function editStudent(id) {
+            const s = appData.students.find(x => x.id === id); adminEditStudentId = id;
+            document.getElementById('studentAdminTitle').innerText = "Редактировать ученика";
+            document.getElementById('adminStudentName').value = s.name; document.getElementById('adminStudentLogin').value = s.login; document.getElementById('adminStudentPass').value = s.password;
+            document.getElementById('studentAdminModal').classList.remove('hidden');
+        }
+
+        async function saveStudentAdmin() {
+            const name = document.getElementById('adminStudentName').value;
+            const login = document.getElementById('adminStudentLogin').value;
+            const pass = document.getElementById('adminStudentPass').value;
+            await fetch('/api/admin/student', {
+                method: 'POST', headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ action: adminEditStudentId ? 'edit' : 'add', studentData: { name, login, password: pass }, studentId: adminEditStudentId })
+            });
+            closeModal('studentAdminModal'); await loadAppData();
+        }
+
+        async function deleteStudent(id) {
+            if (!confirm('Удалить ученика?')) return;
+            await fetch('/api/admin/student', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'delete', studentId: id }) });
+            await loadAppData();
+        }
+
+        function addNewTeacher() {
+            adminEditTeacherId = null; document.getElementById('teacherAdminTitle').innerText = "Новый учитель";
+            document.getElementById('adminTeacherName').value = ''; document.getElementById('adminTeacherLogin').value = ''; document.getElementById('adminTeacherPass').value = '123456';
+            document.getElementById('teacherAdminModal').classList.remove('hidden');
+        }
+
+        function editTeacher(id) {
+            const t = appData.teachers.find(x => x.id === id); adminEditTeacherId = id;
+            document.getElementById('teacherAdminTitle').innerText = "Редактировать учителя";
+            document.getElementById('adminTeacherName').value = t.name; document.getElementById('adminTeacherLogin').value = t.login; document.getElementById('adminTeacherPass').value = t.password;
+            document.getElementById('teacherAdminModal').classList.remove('hidden');
+        }
+
+        async function saveTeacherAdmin() {
+            const name = document.getElementById('adminTeacherName').value;
+            const login = document.getElementById('adminTeacherLogin').value;
+            const pass = document.getElementById('adminTeacherPass').value;
+            await fetch('/api/admin/teacher', {
+                method: 'POST', headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ action: adminEditTeacherId ? 'edit' : 'add', teacherData: { name, login, password: pass }, teacherId: adminEditTeacherId })
+            });
+            closeModal('teacherAdminModal'); await loadAppData();
+        }
+
+        async function deleteTeacher(id) {
+            if (!confirm('Удалить учителя?')) return;
+            await fetch('/api/admin/teacher', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'delete', teacherId: id }) });
+            await loadAppData();
+        }
+
+        function renderSubstitutionsPanel() {
+            const dateSel = document.getElementById('subDate');
+            const subjSel = document.getElementById('subSubject');
+            const teachSel = document.getElementById('subTeacher');
+            const uniqueDates = [...new Set(appData.columns.map(c => c.date))];
+            dateSel.innerHTML = uniqueDates.slice(0, 30).map(d => `<option value="${d}">${d}</option>`).join('');
+            subjSel.innerHTML = Object.keys(appData.subjects).map(s => `<option value="${s}">${s}</option>`).join('');
+            teachSel.innerHTML = appData.teachers.map(t => `<option value="${t.id}">${t.name}</option>`).join('');
+            const activeDiv = document.getElementById('activeSubstitutions');
+            activeDiv.innerHTML = '<h3>Активные замены</h3>' + appData.substitutions.map(s => {
+                const teacher = appData.teachers.find(t => t.id == s.newTeacherId);
+                const tName = teacher ? teacher.name : 'Неизвестный';
+                return `<div style="padding:10px; border:1px solid #eee; margin-top:5px; display:flex; justify-content:space-between; align-items:center;"><span>${s.date} — ${s.subject} (Замена: ${tName})</span><button class="btn btn-red" style="padding:4px 8px;" onclick="removeSub('${s.date}', '${s.subject}')">Удалить</button></div>`;
+            }).join('');
+        }
+
+        async function addSubstitution() {
+            const date = document.getElementById('subDate').value;
+            const subject = document.getElementById('subSubject').value;
+            const newTeacherId = document.getElementById('subTeacher').value;
+            await fetch('/api/admin/substitution', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'add', date, subject, newTeacherId }) });
+            await loadAppData();
+        }
+
+        async function removeSub(date, subject) {
+            if(!confirm('Удалить замену?')) return;
+            await fetch('/api/admin/substitution', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'remove', date, subject }) });
+            await loadAppData();
         }
 
         function closeModal(id) { document.getElementById(id).classList.add('hidden'); }
     </script>
 </body>
-</html> 
+</html>
