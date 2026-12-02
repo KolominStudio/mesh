@@ -45,7 +45,7 @@ function initDB() {
             if (day !== 0 && day !== 6) { 
                 const d = String(currentDate.getDate()).padStart(2, '0');
                 const m = String(currentDate.getMonth() + 1).padStart(2, '0');
-                columns.push({ id: colId++, date: `${d}.${m}`, type: 'Урок', topic: '' });
+                columns.push({ id: colId++, date: `${d}.${m}`, type: 'Урок' });
             }
             currentDate.setDate(currentDate.getDate() + 1);
         }
@@ -56,11 +56,11 @@ function initDB() {
             students: studentNames.map((name, i) => ({ id: i + 1, name, login: `student${i+1}`, password: "123456" })),
             columns: columns, 
             subjects: {
-                "Математика": { grades: {}, homeworks: {}, tests: [], teacherId: 1 },
-                "Русский язык": { grades: {}, homeworks: {}, tests: [], teacherId: 1 },
-                "Литература": { grades: {}, homeworks: {}, tests: [], teacherId: 1 },
-                "История": { grades: {}, homeworks: {}, tests: [], teacherId: 1 },
-                "Биология": { grades: {}, homeworks: {}, tests: [], teacherId: 1 }
+                "Математика": { grades: {}, homeworks: {}, tests: [], topics: {}, teacherId: 1 },
+                "Русский язык": { grades: {}, homeworks: {}, tests: [], topics: {}, teacherId: 1 },
+                "Литература": { grades: {}, homeworks: {}, tests: [], topics: {}, teacherId: 1 },
+                "История": { grades: {}, homeworks: {}, tests: [], topics: {}, teacherId: 1 },
+                "Биология": { grades: {}, homeworks: {}, tests: [], topics: {}, teacherId: 1 }
             },
             substitutions: [] 
         };
@@ -100,6 +100,7 @@ app.get('/api/data', (req, res) => {
                 grades: filteredGrades, 
                 homeworks: subj.homeworks || {}, 
                 tests: subj.tests || [], 
+                topics: subj.topics || {},
                 teacherId: subj.teacherId 
             };
         }
@@ -135,12 +136,17 @@ app.post('/api/grade', (req, res) => {
 });
 
 app.post('/api/column', (req, res) => {
-    const { date, type, topic } = req.body;
+    const { date, type, topic, subject } = req.body;
     const data = JSON.parse(fs.readFileSync(JOURNAL_FILE, 'utf-8'));
     
     const newId = data.columns.length > 0 ? Math.max(...data.columns.map(c => c.id)) + 1 : 1;
-    data.columns.push({ id: newId, date, type, topic });
+    data.columns.push({ id: newId, date, type: type || 'Урок' });
     sortColumns(data.columns);
+
+    if (topic && subject) {
+        if (!data.subjects[subject].topics) data.subjects[subject].topics = {};
+        data.subjects[subject].topics[newId] = topic;
+    }
 
     fs.writeFileSync(JOURNAL_FILE, JSON.stringify(data, null, 2));
     res.json({ success: true, columns: data.columns });
@@ -165,10 +171,9 @@ app.post('/api/date-settings', (req, res) => {
         }
     }
 
-    // Обновляем тему для конкретного столбца, если передан columnId
     if (columnId && topic !== undefined) {
-        const col = data.columns.find(c => c.id === columnId);
-        if (col) col.topic = topic;
+        if (!subj.topics) subj.topics = {};
+        subj.topics[columnId] = topic;
     }
 
     fs.writeFileSync(JOURNAL_FILE, JSON.stringify(data, null, 2));
