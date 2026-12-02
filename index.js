@@ -45,7 +45,7 @@ function initDB() {
             if (day !== 0 && day !== 6) { 
                 const d = String(currentDate.getDate()).padStart(2, '0');
                 const m = String(currentDate.getMonth() + 1).padStart(2, '0');
-                columns.push({ id: colId++, date: `${d}.${m}`, type: 'Урок', theme: '' });
+                columns.push({ id: colId++, date: `${d}.${m}`, type: 'Урок', topic: '' });
             }
             currentDate.setDate(currentDate.getDate() + 1);
         }
@@ -65,17 +65,6 @@ function initDB() {
             substitutions: [] 
         };
         fs.writeFileSync(JOURNAL_FILE, JSON.stringify(initialData, null, 2));
-    } else {
-        // МИГРАЦИЯ СТАРОЙ БАЗЫ (если нет homeworks)
-        let data = JSON.parse(fs.readFileSync(JOURNAL_FILE, 'utf-8'));
-        let changed = false;
-        for (const subj in data.subjects) {
-            if (!data.subjects[subj].homeworks) {
-                data.subjects[subj].homeworks = {};
-                changed = true;
-            }
-        }
-        if (changed) fs.writeFileSync(JOURNAL_FILE, JSON.stringify(data, null, 2));
     }
 }
 
@@ -123,39 +112,42 @@ app.get('/api/data', (req, res) => {
 });
 
 app.post('/api/grade', (req, res) => {
-    const { subject, studentId, columnId, grade, comment, theme, isDot, dueDate, type } = req.body;
+    const { subject, studentId, columnId, grade, comment, theme, isDot, dueDate, type, isAbsent } = req.body;
     const data = JSON.parse(fs.readFileSync(JOURNAL_FILE, 'utf-8'));
     const key = `${studentId}-${columnId}`;
     
-    if (grade === null) delete data.subjects[subject].grades[key];
-    else data.subjects[subject].grades[key] = { 
-        grade: Number(grade), 
-        comment: comment || '', 
-        theme: theme || '',
-        type: type || 'Урок',
-        isDot: isDot || false,
-        dueDate: dueDate || null
-    };
+    if (grade === null && !isAbsent) {
+        delete data.subjects[subject].grades[key];
+    } else {
+        data.subjects[subject].grades[key] = { 
+            grade: Number(grade) || null, 
+            comment: comment || '', 
+            theme: theme || '',
+            type: type || 'Урок',
+            isDot: isDot || false,
+            dueDate: dueDate || null,
+            isAbsent: isAbsent || false
+        };
+    }
     
     fs.writeFileSync(JOURNAL_FILE, JSON.stringify(data, null, 2));
     res.json({ success: true });
 });
 
 app.post('/api/column', (req, res) => {
-    const { date, type, theme } = req.body;
+    const { date, type, topic } = req.body;
     const data = JSON.parse(fs.readFileSync(JOURNAL_FILE, 'utf-8'));
     
     const newId = data.columns.length > 0 ? Math.max(...data.columns.map(c => c.id)) + 1 : 1;
-    data.columns.push({ id: newId, date, type, theme });
+    data.columns.push({ id: newId, date, type, topic });
     sortColumns(data.columns);
 
     fs.writeFileSync(JOURNAL_FILE, JSON.stringify(data, null, 2));
     res.json({ success: true, columns: data.columns });
 });
 
-// Обновление ДЗ на конкретный день
 app.post('/api/date-settings', (req, res) => {
-    const { date, hw, isTest, testTheme, subject } = req.body;
+    const { date, hw, isTest, testTheme, subject, columnId, topic } = req.body;
     const data = JSON.parse(fs.readFileSync(JOURNAL_FILE, 'utf-8'));
     const subj = data.subjects[subject];
 
@@ -172,6 +164,13 @@ app.post('/api/date-settings', (req, res) => {
             subj.tests = subj.tests.filter(t => t.date !== date);
         }
     }
+
+    // Обновляем тему для конкретного столбца, если передан columnId
+    if (columnId && topic !== undefined) {
+        const col = data.columns.find(c => c.id === columnId);
+        if (col) col.topic = topic;
+    }
+
     fs.writeFileSync(JOURNAL_FILE, JSON.stringify(data, null, 2));
     res.json({ success: true });
 });
