@@ -11,15 +11,12 @@ const JOURNAL_FILE = path.join(DATA_DIR, 'journal.json');
 app.use(express.json());
 app.use(express.static(path.join(__dirname, 'public')));
 
-// Функция правильной сортировки учебного года
 function sortColumns(columns) {
     return columns.sort((a, b) => {
         const [d1, m1] = a.date.split('.').map(Number);
         const [d2, m2] = b.date.split('.').map(Number);
-        
         const w1 = (m1 >= 9 ? m1 - 8 : m1 + 4) * 100 + d1;
         const w2 = (m2 >= 9 ? m2 - 8 : m2 + 4) * 100 + d2;
-        
         if (w1 !== w2) return w1 - w2;
         return a.id - b.id;
     });
@@ -39,8 +36,8 @@ function initDB() {
         ];
 
         const columns = [];
-        let currentDate = new Date(2026, 10, 24); // Ноябрь 2026
-        const endDate = new Date(2027, 4, 25); // Май 2027
+        let currentDate = new Date(2026, 10, 24);
+        const endDate = new Date(2027, 4, 25);
         let colId = 1;
 
         while (currentDate <= endDate) {
@@ -59,15 +56,26 @@ function initDB() {
             students: studentNames.map((name, i) => ({ id: i + 1, name, login: `student${i+1}`, password: "123456" })),
             columns: columns, 
             subjects: {
-                "Математика": { grades: {}, homework: "Повторить параграф 24", tests: [], teacherId: 1 },
-                "Русский язык": { grades: {}, homework: "Упражнение 154", tests: [], teacherId: 1 },
-                "Литература": { grades: {}, homework: "Прочитать главу 3", tests: [], teacherId: 1 },
-                "История": { grades: {}, homework: "Параграф 12", tests: [], teacherId: 1 },
-                "Биология": { grades: {}, homework: "§ 24, вопросы устно", tests: [], teacherId: 1 }
+                "Математика": { grades: {}, homeworks: {}, tests: [], teacherId: 1 },
+                "Русский язык": { grades: {}, homeworks: {}, tests: [], teacherId: 1 },
+                "Литература": { grades: {}, homeworks: {}, tests: [], teacherId: 1 },
+                "История": { grades: {}, homeworks: {}, tests: [], teacherId: 1 },
+                "Биология": { grades: {}, homeworks: {}, tests: [], teacherId: 1 }
             },
             substitutions: [] 
         };
         fs.writeFileSync(JOURNAL_FILE, JSON.stringify(initialData, null, 2));
+    } else {
+        // МИГРАЦИЯ СТАРОЙ БАЗЫ (если нет homeworks)
+        let data = JSON.parse(fs.readFileSync(JOURNAL_FILE, 'utf-8'));
+        let changed = false;
+        for (const subj in data.subjects) {
+            if (!data.subjects[subj].homeworks) {
+                data.subjects[subj].homeworks = {};
+                changed = true;
+            }
+        }
+        if (changed) fs.writeFileSync(JOURNAL_FILE, JSON.stringify(data, null, 2));
     }
 }
 
@@ -99,7 +107,12 @@ app.get('/api/data', (req, res) => {
             for (const key in subj.grades) {
                 if (key.startsWith(`${id}-`)) filteredGrades[key] = subj.grades[key];
             }
-            filteredSubjects[subject] = { grades: filteredGrades, homework: subj.homework, tests: subj.tests || [], teacherId: subj.teacherId };
+            filteredSubjects[subject] = { 
+                grades: filteredGrades, 
+                homeworks: subj.homeworks || {}, 
+                tests: subj.tests || [], 
+                teacherId: subj.teacherId 
+            };
         }
         return res.json({ 
             class: data.class, student, students: [student], subjects: filteredSubjects, 
@@ -134,19 +147,22 @@ app.post('/api/column', (req, res) => {
     
     const newId = data.columns.length > 0 ? Math.max(...data.columns.map(c => c.id)) + 1 : 1;
     data.columns.push({ id: newId, date, type, theme });
-    
     sortColumns(data.columns);
 
     fs.writeFileSync(JOURNAL_FILE, JSON.stringify(data, null, 2));
     res.json({ success: true, columns: data.columns });
 });
 
+// Обновление ДЗ на конкретный день
 app.post('/api/date-settings', (req, res) => {
     const { date, hw, isTest, testTheme, subject } = req.body;
     const data = JSON.parse(fs.readFileSync(JOURNAL_FILE, 'utf-8'));
     const subj = data.subjects[subject];
 
-    if (hw !== undefined) subj.homework = hw;
+    if (hw !== undefined) {
+        if (!subj.homeworks) subj.homeworks = {};
+        subj.homeworks[date] = hw;
+    }
 
     if (isTest !== undefined) {
         if (!subj.tests) subj.tests = [];
